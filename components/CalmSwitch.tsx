@@ -9,7 +9,7 @@ export default function CalmSwitch() {
   useEffect(() => { setOn(calmStored()); }, []);
   return (
     <label className="row gap-12" style={{ cursor: "pointer", alignItems: "flex-start" }}>
-      <input type="checkbox" checked={on} style={{ width: 22, height: 22, accentColor: "var(--brand)", marginTop: 2 }}
+      <input type="checkbox" className="switch" checked={on} style={{ width: 22, height: 22, accentColor: "var(--brand)", marginTop: 2 }}
         onChange={(e) => { setOn(e.target.checked); setCalm(e.target.checked); }} />
       <span>
         <span className="strong" style={{ display: "block" }}>Calm mode</span>

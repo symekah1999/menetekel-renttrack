@@ -33,6 +33,7 @@ export function GlyphDefs() {
           </linearGradient>
         ))}
         <linearGradient id="sr-paid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--col-a)" }} /><stop offset="0.3" style={{ stopColor: "var(--col-b)" }} /><stop offset="1" style={{ stopColor: "var(--col-c)" }} /></linearGradient>
+        <linearGradient id="sr-line" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="690" y2="0"><stop offset="0" stopColor="#7be3d0" /><stop offset="0.5" stopColor="#8f77f0" /><stop offset="1" stopColor="#f0a2d8" /></linearGradient>
         <linearGradient id="sr-owed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffc9c1" /><stop offset="1" stopColor="#e08a83" /></linearGradient>
         <PortraitDefs />
         {lg("gl-stone", [[0, "#f4ede3"], [1, "#c3b4a2"]])}

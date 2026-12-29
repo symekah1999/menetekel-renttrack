@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 export type StampKind = "paid" | "part" | "reversed" | "overdue";
-const STAMP: Record<StampKind, string> = { paid: "Paid", part: "Part-paid", reversed: "Reversed", overdue: "Overdue" };
+const STAMP: Record<StampKind, string> = { paid: "Paid in full", part: "Partial", reversed: "Reversed", overdue: "Overdue" };
 
 /** An ink stamp. No two land at quite the same angle, but the same one always lands the same way. */
 export function Stamp({ kind, seed }: { kind: StampKind; seed: string }) {
@@ -30,16 +30,22 @@ function Seal({ foil }: { foil: boolean }) {
  * One payment as a paper slip. It shows what is already on record and changes
  * nothing. The official document is still the Receipt PDF.
  */
-export default function ReceiptSlip({ amount, stamp, rows, foot }: {
+export default function ReceiptSlip({ amount, stamp, rows, foot, serial, fresh = false }: {
   amount: number; stamp: StampKind; rows: [string, string][]; foot?: string;
+  /** The record's own number, pressed into the paper. */
+  serial?: string;
+  /** Just recorded: the stamp comes down hard. */
+  fresh?: boolean;
 }) {
   return (
-    <div className="slip-roll">
+    <div className={`slip-roll ${fresh ? "is-fresh" : ""}`}>
       <div className="slip-clip">
         <div className="slip">
           <div className="slip-paper">
+            <span className="slip-micro" aria-hidden>{"MENETEKEL APARTMENTS NAIROBI ".repeat(9)}</span>
             <Seal foil={stamp === "paid"} />
             <p className="slip-name">Menetekel Apartments</p>
+            {serial && <p className="slip-serial">No. {serial}</p>}
             <p className="slip-amt"><small>KSh</small>{amount < 0 ? "−" : ""}{Math.abs(amount).toLocaleString()}</p>
             <dl className="slip-rows">
               {rows.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

@@ -59,8 +59,13 @@ export default function Arrears({ d, month, setMonth }: { d: ReportData; month: 
       </dl>
 
       {total > 0 && (
-        <div className="agebar mb-16" aria-hidden>
-          {sums.map((v, i) => v > 0 && <i key={i} className={`a${i}`} style={{ flex: v }} title={`${BUCKETS[i]}: KSh ${v.toLocaleString()}`} />)}
+        <div className="card tube-card mb-16" aria-hidden>
+          <div className="agebar tube">
+            {sums.map((v, i) => v > 0 && <i key={i} className={`a${i}`} style={{ flex: v }} title={`${BUCKETS[i]}: KSh ${v.toLocaleString()}`} />)}
+          </div>
+          <div className="tube-key">
+            {sums.map((v, i) => v > 0 && <span key={i}><i className={`a${i}`} />{BUCKETS[i]}<b>{Math.round((v / total) * 100)}%</b></span>)}
+          </div>
         </div>
       )}
 

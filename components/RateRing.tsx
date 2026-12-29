@@ -26,6 +26,7 @@ export default function RateRing({ value, calm, size = 132 }: { value: number; c
         <circle cx="60" cy="60" r="40.500" className="ring-ticks" pathLength={60} />
         <circle cx="60" cy="60" r={r} className="ring-track" />
         <circle cx="60" cy="60" r={r} className="ring-fill" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
+        <g className="ring-node" style={{ transform: `rotate(${pct * 3.6}deg)` }}><circle cx={60 + r} cy="60" r="7" fill="url(#ring-brass)" opacity="0.35" /><circle cx={60 + r} cy="60" r="3" fill="#fffbe6" /></g>
       </svg>
       <span className="ring-label" aria-hidden><b>{n}%</b><small>collected</small></span>
     </div>

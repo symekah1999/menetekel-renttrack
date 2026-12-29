@@ -77,13 +77,14 @@ export default function UnitPanel({
 
   // Which slip is unrolled. A payment that arrives while the panel is open unrolls by itself.
   const [slip, setSlip] = useState<string | null>(null);
+  const [landed, setLanded] = useState<string | null>(null);
   const known = useRef<Set<string> | null>(null);
   useEffect(() => {
     const before = known.current;
     known.current = new Set(payments.map((p) => p.id));
     if (!before) return;
     const fresh = payments.find((p) => !before.has(p.id) && p.source !== "reversal");
-    if (fresh) setSlip(fresh.id);
+    if (fresh) { setSlip(fresh.id); setLanded(fresh.id); }
   }, [payments]);
 
   const reversed = reversedIds(payments);
@@ -136,6 +137,7 @@ export default function UnitPanel({
         </div>
 
         <div className={`card card-flat balance is-${state.status} mb-16`}>
+          {landed && <i key={landed} className="sweep" aria-hidden />}
           <div className="row between">
             <span className={`pill pill-${state.status}`}>{STATUS_LABEL[state.status]}</span>
             {(state.status === "paid" || state.status === "owe") && <span className="bal-stamp" aria-hidden><Stamp kind={state.status === "paid" ? "paid" : "overdue"} seed={`${entry.floor}${entry.unit}${month}`} /></span>}
@@ -248,7 +250,7 @@ export default function UnitPanel({
                       </button>
                     )}
                     {slip === p.id && (
-                      <ReceiptSlip amount={p.amount}
+                      <ReceiptSlip amount={p.amount} fresh={landed === p.id} serial={p.id.replace(/-/g, "").slice(0, 8).toUpperCase()}
                         stamp={isReversed || p.source === "reversal" ? "reversed" : state.balance <= 0 ? "paid" : "part"}
                         rows={[
                           ["Received from", entry.tenant], ["For", `Floor ${entry.floor}, ${entry.unit}, ${MONTHS[month]} ${year}`],

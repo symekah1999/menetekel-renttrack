@@ -42,13 +42,14 @@ function Column({ x, top, bottom, w, kind }: { x: number; top: number; bottom: n
 
 /** Collected (solid) and still owed (light) for each month, with occupancy as a line. Tap a month to report on it. */
 function TrendChart({ facts, sel, onPick }: { facts: MonthFacts[]; sel: number[]; onPick: (m: number) => void }) {
+  const [tip, setTip] = useState<number | null>(null);
   const W = 720, H = 220, P = 30, bw = (W - P * 2) / 12;
   const max = Math.max(1, ...facts.map((f) => f.collected + f.outstanding));
   const y = (v: number) => H - P - (v / max) * (H - P * 2);
   const occ = facts.map((f, i) => (f.opened ? { x: P + i * bw + bw / 2, y: P + (1 - f.occupied / Math.max(1, f.occupied + f.vacant)) * (H - P * 2) } : null));
   const line = occ.filter(Boolean).map((p, i) => `${i ? "L" : "M"}${p!.x.toFixed(1)},${p!.y.toFixed(1)}`).join(" ");
   return (
-    <div className="chart-wrap">
+    <div className="chart-wrap"><div className="chart-stage" onPointerLeave={() => setTip(null)}>
       <svg viewBox={`0 0 ${W} ${H}`} className="trend" role="img"
         aria-label={facts.map((f) => `${MONTHS[f.month]}: ${f.opened ? `${f.collected.toLocaleString()} collected, ${f.outstanding.toLocaleString()} owed` : "not opened"}`).join("; ")}>
         {[0.25, 0.5, 0.75, 1].map((t) => <line key={t} x1={P} x2={W - P} y1={y(max * t)} y2={y(max * t)} className="grid" />)}
@@ -56,7 +57,8 @@ function TrendChart({ facts, sel, onPick }: { facts: MonthFacts[]; sel: number[]
           const x = P + i * bw + bw * 0.18, w = bw * 0.64;
           const on = sel.includes(f.month);
           return (
-            <g key={i} className={`bar ${on ? "on" : ""}`} onClick={() => f.opened && onPick(f.month)} style={{ cursor: f.opened ? "pointer" : "default" }}>
+            <g key={i} className={`bar ${on ? "on" : ""} ${tip === i ? "is-tip" : ""}`} onPointerEnter={() => setTip(f.opened ? i : null)}
+              onClick={() => f.opened && onPick(f.month)} style={{ cursor: f.opened ? "pointer" : "default" }}>
               <rect x={P + i * bw} y={P} width={bw} height={H - P * 2} className="hit" />
               {f.opened ? (
                 <>
@@ -69,9 +71,22 @@ function TrendChart({ facts, sel, onPick }: { facts: MonthFacts[]; sel: number[]
             </g>
           );
         })}
-        {line && <path d={line} className="occ" />}
-        {occ.map((p, i) => p && <circle key={i} cx={p.x} cy={p.y} r="3.2" className="occ-dot" />)}
+        {line && <><path d={line} className="occ-halo" pathLength={1} /><path d={line} className="occ" pathLength={1} /></>}
+        {occ.map((p, i) => p && (
+          <g key={i} className={`node ${sel.includes(facts[i].month) || tip === i ? "on" : ""}`} style={{ ["--i" as string]: i } as React.CSSProperties}>
+            <circle cx={p.x} cy={p.y} r="9" className="node-halo" /><circle cx={p.x} cy={p.y} r="3.4" className="occ-dot" />
+          </g>
+        ))}
       </svg>
+      {tip !== null && facts[tip].opened && (
+        <div className="glass-tip" aria-hidden style={{ left: `${((P + tip * bw + bw / 2) / W) * 100}%` }}>
+          <b>{MONTHS[facts[tip].month]}</b>
+          <span><i className="k-paid" />Collected<em>{facts[tip].collected.toLocaleString()}</em></span>
+          <span><i className="k-owed" />Still owed<em>{facts[tip].outstanding.toLocaleString()}</em></span>
+          <span><i className="k-occ" />Lived in<em>{facts[tip].occupied} of {facts[tip].occupied + facts[tip].vacant}</em></span>
+        </div>
+      )}
+      </div>
       <div className="chart-legend">
         <span><i className="k-paid" />Collected</span><span><i className="k-owed" />Still owed</span><span><i className="k-occ" />Occupancy</span>
         <span className="faint">Tap a month to report on it</span>

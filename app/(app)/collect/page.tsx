@@ -19,6 +19,7 @@ import AuthGuard from "@/components/AuthGuard";
 import Intro from "@/components/Intro";
 import Amt from "@/components/Amt";
 import { useCalm, usePaidPulse } from "@/lib/motion";
+import { morph } from "@/lib/morph";
 import DensityToggle, { useDensity } from "@/components/DensityToggle";
 import type { StkState } from "@/components/UnitPanel";
 import dynamic from "next/dynamic";
@@ -306,7 +307,7 @@ function CollectInner() {
                       </td>
                       <td><span className={`pill pill-${s.status}`}>{STATUS_LABEL[s.status]}</span></td>
                       <td className="right">
-                        <button className="btn btn-soft btn-sm" onClick={() => setOpen({ floor: e.floor, unit: e.unit, prompt: false })}>
+                        <button className="btn btn-soft btn-sm" onClick={(ev) => morph(ev.currentTarget.closest("tr")?.querySelector(".plate"), calm, () => setOpen({ floor: e.floor, unit: e.unit, prompt: false }))}>
                           Payments
                         </button>
                       </td>
@@ -321,7 +322,7 @@ function CollectInner() {
           <div className="urows" role="list">
             {floorStates.map(({ e, s }) => (
               <button key={e.unit} type="button" role="listitem" className={`urow ${e.vacant ? "is-vacant" : ""} ${hot.has(`${e.floor}|${e.unit}`) ? "just-paid" : ""}`}
-                onClick={() => setOpen({ floor: e.floor, unit: e.unit, prompt: false })}
+                onClick={(ev) => morph(ev.currentTarget, calm, () => setOpen({ floor: e.floor, unit: e.unit, prompt: false }))}
                 aria-label={`${e.unit}, ${e.vacant ? "vacant" : e.tenant || "no tenant name yet"}, ${STATUS_LABEL[s.status]}${s.balance > 0 && !e.vacant ? `, owes ${s.balance.toLocaleString()} shillings` : ""}. Open payments and details`}>
                 <span className={`pill pill-${s.status}`}>{e.unit.replace(/^Unit\s*/i, "")}</span>
                 <span style={{ minWidth: 0 }}>

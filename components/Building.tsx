@@ -89,7 +89,7 @@ export default function Building({
                   aria-label={label}
                   onClick={() => onSelect(id)}
                 >
-                  <span className="win-no">{shortUnit(u.label)}</span>
+                  <span className="win-no" data-tip={`${v?.entry.vacant ? "Vacant" : v?.entry.tenant || "No name yet"}${st && status !== "vacant" && status !== "none" ? (st.balance > 0 ? `, ${st.balance.toLocaleString()} to pay` : ", paid") : ""}`}>{shortUnit(u.label)}</span>
                   <span className="win-amt">
                     {status === "owe" || status === "due" ? compact(st!.balance)
                       : status === "part" ? compact(st!.paid)

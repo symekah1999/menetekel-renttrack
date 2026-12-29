@@ -8,6 +8,8 @@ import "./material.css";
 import "./strongroom.css";
 // Fine surface work: card stock, foil, ink, the light under the cursor, controls. The last layer.
 import "./craft.css";
+// Signature work: tilt and sheen, security printing, the lit elevation, machined controls, celebrations.
+import "./signature.css";
 import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = {

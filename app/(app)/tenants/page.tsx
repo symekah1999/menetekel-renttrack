@@ -10,6 +10,7 @@ import { missingDetails, openedMonths, tenantsAsOf, unitId } from "@/lib/tenants
 import AuthGuard from "@/components/AuthGuard";
 import { useCalm } from "@/lib/motion";
 import { useGlide } from "@/lib/glide";
+import { morph } from "@/lib/morph";
 import Intro from "@/components/Intro";
 import dynamic from "next/dynamic";
 
@@ -140,7 +141,7 @@ function TenantsInner() {
         <input className="input hide-sm" style={{ maxWidth: 240 }} type="search" placeholder="Search name, phone or unit" aria-label="Search tenants"
           value={q} onChange={(e) => setQ(e.target.value)} />
         <label className="row gap-8" style={{ cursor: "pointer" }}>
-          <input type="checkbox" checked={needs} onChange={(e) => setNeeds(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--brand)" }} />
+          <input type="checkbox" className="switch" checked={needs} onChange={(e) => setNeeds(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--brand)" }} />
           <span>Needs details</span>
         </label>
       </div>
@@ -153,7 +154,7 @@ function TenantsInner() {
             const miss = missingDetails(c.d);
             return (
               <button key={unitId(c.floor, c.unit)} type="button" className={`tcard ${c.d.vacant ? "is-vacant" : ""}`}
-                onClick={() => setOpen({ floor: c.floor, unit: c.unit })}
+                onClick={(ev) => morph(ev.currentTarget, calm, () => setOpen({ floor: c.floor, unit: c.unit }))}
                 aria-label={`Floor ${c.floor}, ${c.unit}: ${c.d.vacant ? "vacant" : c.d.tenant || "no tenant recorded"}. Edit details`}>
                 <div className="tcard-top">
                   {c.d.vacant ? <UnitPortrait floor={c.floor} unit={c.unit} status="vacant" size={50} /> : <span className="avatar" aria-hidden>{initials(c.d.tenant)}</span>}

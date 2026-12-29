@@ -148,7 +148,7 @@ function CumulativeInner() {
                   ))}
                 </div>
                 <label className="row gap-8" style={{ cursor: "pointer" }}>
-                  <input type="checkbox" checked={onlyOwing} onChange={(e) => setOnlyOwing(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--brand)" }} />
+                  <input type="checkbox" className="switch" checked={onlyOwing} onChange={(e) => setOnlyOwing(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--brand)" }} />
                   <span>Only units that owe</span>
                 </label>
                 <DensityToggle value={density} onChange={setDensity} />
