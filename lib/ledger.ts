@@ -11,7 +11,7 @@
  * browser and the server.
  */
 
-export type PaymentSource = "stk" | "csv" | "manual" | "reversal";
+export type PaymentSource = "stk" | "csv" | "manual" | "reversal" | "c2b";
 
 export interface Payment {
   id: string;

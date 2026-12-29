@@ -184,7 +184,7 @@ export function downloadOwnerReportPdf(x: OwnerReportInput) {
 
   doc.setFontSize(8.5); doc.setTextColor(...GREY);
   const ch = n.channels;
-  doc.text(`Payments came in by M-Pesa prompt ${ksh(ch.stk)}, by hand ${ksh(ch.manual)}, statement import ${ksh(ch.csv)}${ch.earlier ? `, entered before the ledger ${ksh(ch.earlier)}` : ""}.`, 12, y);
+  doc.text(`Payments came in by M-Pesa prompt ${ksh(ch.stk)}, ${ch.c2b ? `Paybill ${ksh(ch.c2b)}, ` : ""}by hand ${ksh(ch.manual)}, statement import ${ksh(ch.csv)}${ch.earlier ? `, entered before the ledger ${ksh(ch.earlier)}` : ""}.`, 12, y);
   if (x.note) { y += 6; doc.setTextColor(40, 45, 55); doc.text(doc.splitTextToSize(`Notes: ${x.note}`, 186), 12, y); }
   footer(doc);
   save(doc, `Menetekel_Owner_Report_${x.label.replace(/[^A-Za-z0-9]+/g, "_")}.pdf`);

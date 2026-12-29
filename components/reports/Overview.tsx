@@ -78,7 +78,7 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
   const anchor = period.to;
   const t = now.timing;
   const pct = (n: number) => (now.charged > 0 ? Math.round((n / now.charged) * 100) : 0);
-  const chTotal = now.channels.stk + now.channels.manual + now.channels.csv + now.channels.earlier;
+  const chTotal = now.channels.stk + now.channels.manual + now.channels.csv + now.channels.c2b + now.channels.earlier;
 
   async function ownerReport() {
     setBusy(true);
@@ -168,10 +168,11 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
             <section className="card" aria-labelledby="ch-h">
               <h3 className="h3 mb-12" id="ch-h">How tenants paid</h3>
               <div className="stackbar" aria-hidden>
-                {(["stk", "manual", "csv", "earlier"] as const).map((k) => now.channels[k] > 0 && <i key={k} className={`c-${k}`} style={{ flex: now.channels[k] }} />)}
+                {(["stk", "c2b", "manual", "csv", "earlier"] as const).map((k) => now.channels[k] > 0 && <i key={k} className={`c-${k}`} style={{ flex: now.channels[k] }} />)}
               </div>
               <ul className="ch-list">
                 <li><i className="c-stk" />M-Pesa prompt<b>{ksh(now.channels.stk)}</b></li>
+                {now.channels.c2b > 0 && <li><i className="c-c2b" />Paybill<b>{ksh(now.channels.c2b)}</b></li>}
                 <li><i className="c-manual" />Entered by hand<b>{ksh(now.channels.manual)}</b></li>
                 <li><i className="c-csv" />Statement import<b>{ksh(now.channels.csv)}</b></li>
                 {now.channels.earlier > 0 && <li><i className="c-earlier" />Before the ledger<b>{ksh(now.channels.earlier)}</b></li>}
@@ -184,6 +185,7 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
               <ul className="ch-list">
                 <li><i className="c-stk" />Rent charged<b>{ksh(now.rentCharged)}</b></li>
                 <li><i className="c-csv" />Water and other charged<b>{ksh(now.waterCharged)}</b></li>
+                {now.channels.c2b > 0 && <li><i className="c-c2b" />Paybill<b>{ksh(now.channels.c2b)}</b></li>}
                 <li><i className="c-manual" />Rent received (estimate)<b>{ksh(now.rentReceived)}</b></li>
               </ul>
               <p className="small muted mt-8">Payments are not split between rent and water, so rent received assumes each tenant pays rent before water.</p>

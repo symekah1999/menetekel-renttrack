@@ -12,6 +12,7 @@ import { agreementFields } from "@/lib/agreement";
 import type { AgreementSignatures } from "@/lib/agreementPdf";
 import { nairobiDate } from "@/lib/ledger";
 import SignaturePad from "./SignaturePad";
+import TenantLink from "./TenantLink";
 import MoveOutSheet from "./MoveOutSheet";
 
 /** Side panel to fill in or change a unit's tenant, effective from a chosen month. */
@@ -207,6 +208,7 @@ export default function TenantPanel({
           </div>
         </section>
 
+        {!current.vacant && current.tenant && <TenantLink floor={floor} unit={unit} tenant={current.tenant} phone={current.phone} />}
         {!current.vacant && current.tenant && (
           <section className="card card-flat mt-16" aria-labelledby="tm">
             <h3 className="h3 mb-8" id="tm">Moving out</h3>

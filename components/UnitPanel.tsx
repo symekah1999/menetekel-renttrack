@@ -22,6 +22,7 @@ const SOURCE_LABEL: Record<Payment["source"], string> = {
   csv: "Statement import",
   manual: "Entered by hand",
   reversal: "Reversal",
+  c2b: "Paybill",
 };
 
 export default function UnitPanel({

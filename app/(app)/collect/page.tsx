@@ -13,6 +13,7 @@ import { parseMpesaCsv, autoMatch, MpesaTxn } from "@/lib/mpesa";
 import { getSupabase, cloudConfigured } from "@/lib/supabase";
 import { pullPayments, addPayment } from "@/lib/cloud";
 import { Payment, findDuplicateReceipt, normalizeDate } from "@/lib/ledger";
+import PaybillInbox from "@/components/PaybillInbox";
 import AuthGuard from "@/components/AuthGuard";
 import Intro from "@/components/Intro";
 import Amt from "@/components/Amt";
@@ -237,6 +238,8 @@ function CollectInner() {
         </div>
         <DensityToggle value={density} onChange={setDensity} />
       </div>
+
+      {manager && cloud && mv.loaded && mv.billed && <PaybillInbox year={mv.year} month={month} rows={mv.eff} />}
 
       {!mv.loaded ? null : !mv.billed ? (
         <div className="card" style={{ textAlign: "center", padding: "36px 24px" }}>

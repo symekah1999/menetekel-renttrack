@@ -1,4 +1,4 @@
-const CACHE = "menetekel-v15";
+const CACHE = "menetekel-v16";
 const PRECACHE = ["/", "/dashboard", "/tenants", "/collect", "/cumulative", "/reports", "/outlook", "/water", "/repairs", "/ask", "/settings", "/login"];
 
 self.addEventListener("install", (event) => {
@@ -24,6 +24,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return; // never cache API calls
+  if (url.pathname === "/t") return; // tenants' private pages are never kept on the phone
 
   // Network-first for page navigations (fresh app after deploys, cached when offline)
   if (request.mode === "navigate") {
@@ -55,4 +56,19 @@ self.addEventListener("fetch", (event) => {
         })
     )
   );
+});
+
+// Alerts: money arriving, repairs reported.
+self.addEventListener("push", (event) => {
+  let m = {};
+  try { m = event.data ? event.data.json() : {}; } catch { /* show a plain alert */ }
+  event.waitUntil(self.registration.showNotification(m.title || "Menetekel RentTrack", { body: m.body || "", icon: "/icon-192.png", badge: "/icon-192.png", data: { url: typeof m.url === "string" && m.url.startsWith("/") ? m.url : "/dashboard" } }));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/dashboard", self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => new URL(c.url).origin === self.location.origin && !new URL(c.url).pathname.startsWith("/t"));
+    return open ? open.focus().then((c) => c.navigate(url)) : self.clients.openWindow(url);
+  }));
 });

@@ -13,6 +13,8 @@ import AccountCard from "@/components/AccountCard";
 import Fold from "@/components/Fold";
 import Intro from "@/components/Intro";
 import PasskeyCard from "@/components/PasskeyCard";
+import AlertsCard from "@/components/AlertsCard";
+import AutoReminders from "@/components/AutoReminders";
 import CloudBackups from "@/components/CloudBackups";
 import RentPlanner from "@/components/RentPlanner";
 import { settingsTable } from "@/lib/settingsStore";
@@ -121,6 +123,7 @@ function SettingsPageInner() {
 
       <AccountCard />
       <PasskeyCard onMsg={setMsg} />
+      <AlertsCard />
 
       {cloudConfigured() && me?.role === "owner" && (
         <Fold id="team" title="Team" hint="Who can see and edit the records">
@@ -221,7 +224,7 @@ function SettingsPageInner() {
         ))}
       </Fold>
 
-      {isManager(role) && <><RentEditor key={year} year={year} onDone={setMsg} /><RentPlanner onDone={setMsg} /></>}
+      {isManager(role) && <><RentEditor key={year} year={year} onDone={setMsg} /><RentPlanner onDone={setMsg} />{cloudConfigured() && me && <AutoReminders owner={me.role === "owner"} />}</>}
     </main>
   );
 }

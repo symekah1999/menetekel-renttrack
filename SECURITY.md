@@ -58,5 +58,7 @@ Do these in each dashboard. Menu names change over time, so look for the closest
 ## Known limits
 
 - The content security policy still allows inline scripts, because Next.js writes small ones into each page. A nonce-based policy would close that gap and needs a middleware step.
-- An approved account is trusted. It can record payments and prompt tenants, so approve carefully.
+- A manager account is trusted with everything except approving people. Give a caretaker the Caretaker role: the database itself then refuses anything but payments, water and repairs. A caretaker can still see tenants' details on units, because those are stored with each month.
+- A tenant's link opens that tenant's balance and receipts to anyone who has it. Stop it from the Tenants page if it is shared.
+- The WhatsApp assistant recognises tenants by phone number, so keep numbers up to date when tenants change.
 - Remaining advisories in the dependency list are in build-time tools or in code paths the app does not use. Run `npm audit` after each upgrade.

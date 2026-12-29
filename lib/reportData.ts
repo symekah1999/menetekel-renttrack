@@ -23,6 +23,7 @@ export interface Channels {
   stk: number;
   manual: number;
   csv: number;
+  c2b: number; // paid to the Paybill by the tenant
   earlier: number; // typed into month records before the ledger existed
   reversals: number; // total taken back (positive number)
   reversalCount: number;
@@ -63,7 +64,7 @@ export interface MonthFacts {
   units: UnitLine[];
 }
 
-const EMPTY_CHANNELS: Channels = { stk: 0, manual: 0, csv: 0, earlier: 0, reversals: 0, reversalCount: 0 };
+const EMPTY_CHANNELS: Channels = { stk: 0, manual: 0, csv: 0, c2b: 0, earlier: 0, reversals: 0, reversalCount: 0 };
 const EMPTY_TIMING: Timing = { byDue: 0, by10: 0, byEnd: 0, dated: 0, clearDayMedian: null, onTime: 0, clearedWithDates: 0 };
 
 /** dd/mm/yyyy -> {d, m (0-11), y}, or null. */

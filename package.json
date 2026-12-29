@@ -20,7 +20,8 @@
     "papaparse": "^5.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "web-push": "4.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
@@ -29,6 +30,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@types/three": "0.187.0",
+    "@types/web-push": "3.6.4",
     "typescript": "^5.8.3",
     "vitest": "^5.0.4"
   }

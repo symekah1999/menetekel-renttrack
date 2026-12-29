@@ -16,6 +16,7 @@ import { IconPhone, IconReceipt, IconUndo, IconUpload, IconChevron } from "@/com
 const FILTERS: { id: ActivityFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "stk", label: "M-Pesa prompts" },
+  { id: "c2b", label: "Paybill" },
   { id: "manual", label: "By hand" },
   { id: "csv", label: "Statements" },
   { id: "reversal", label: "Reversals" },
@@ -25,6 +26,7 @@ const SOURCE: Record<Payment["source"], { label: string; Icon: typeof IconPhone 
   stk: { label: "M-Pesa prompt", Icon: IconPhone },
   manual: { label: "Entered by hand", Icon: IconReceipt },
   csv: { label: "Statement import", Icon: IconUpload },
+  c2b: { label: "Paybill", Icon: IconPhone },
   reversal: { label: "Reversal", Icon: IconUndo },
 };
 

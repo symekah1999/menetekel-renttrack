@@ -45,7 +45,7 @@ export function runChecks(year: number, months: (EffEntry[] | null)[], payments:
 
   // M-Pesa payments without a receipt number
   for (const p of live) {
-    if ((p.source === "stk" || p.source === "csv") && !p.receipt) {
+    if ((p.source === "stk" || p.source === "csv" || p.source === "c2b") && !p.receipt) {
       out.push({
         id: `rcpt-${p.id}`, severity: "medium", title: `M-Pesa payment without a receipt: Floor ${p.floor}, ${p.unit}`,
         detail: `KSh ${p.amount.toLocaleString()} on ${p.paidOn || "an unknown date"}. Match it to your M-Pesa statement.`,

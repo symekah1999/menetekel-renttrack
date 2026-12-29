@@ -245,7 +245,7 @@ function DashboardPage() {
                     <span className="recent-dot" data-src={p.source} aria-hidden />
                     <span className="recent-main">
                       <span className="strong">{(p.month === month && e?.tenant) || `Floor ${p.floor}, ${p.unit}`}</span>
-                      <span className="faint small">Floor {p.floor}, {p.unit} · {p.paidOn} · {p.source === "stk" ? "M-Pesa prompt" : p.source === "csv" ? "Statement" : p.source === "reversal" ? "Reversal" : "By hand"}</span>
+                      <span className="faint small">Floor {p.floor}, {p.unit} · {p.paidOn} · {p.source === "stk" ? "M-Pesa prompt" : p.source === "c2b" ? "Paybill" : p.source === "csv" ? "Statement" : p.source === "reversal" ? "Reversal" : "By hand"}</span>
                     </span>
                     <span className={`recent-amt ${p.amount < 0 ? "owe" : "ok"}`}>{p.amount < 0 ? "−" : "+"}{Math.abs(p.amount).toLocaleString()}</span>
                   </Link>

@@ -43,7 +43,8 @@ export async function recordStkPayment(
     },
     { onConflict: "checkout_id", ignoreDuplicates: true }
   );
-  if (error) return { ok: false, error: error.message };
+  // 23505: this receipt is already in the ledger, so the money is recorded.
+  if (error && error.code !== "23505") return { ok: false, error: error.message };
 
   // If the row already existed without a receipt, add it now.
   if (info.receipt) {
