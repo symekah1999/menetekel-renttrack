@@ -89,7 +89,7 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
       for (const f of FLOORS) {
         for (const u of d.facts[period.to].units.filter((x) => x.floor === f)) {
           const cells = d.facts.slice(0, period.to + 1).filter((m) => m.opened).map((m) => ({ month: m.month, balance: m.units.find((x) => x.floor === f && x.unit === u.unit)?.balance ?? 0 }));
-          const b = ageDebts(cells, d.year, PROPERTY.dueDay, asOf);
+          const b = ageDebts([...(d.earlier.get(`${f}|${u.unit}`) ?? []).filter((c) => !c.vacant), ...cells], d.year, PROPERTY.dueDay, asOf);
           b.forEach((v, i) => (ageing[i] += v));
           const tot = b.reduce((s, v) => s + v, 0);
           if (tot > 0) owing.push({ floor: f, unit: u.unit, tenant: u.tenant, balance: tot });

@@ -41,19 +41,55 @@ export type MonthData = Entry[];
 
 const PREFIX = "menetekel";
 const YEAR_KEY = `${PREFIX}:activeYear`;
+const YEAR_PICKED_KEY = `${PREFIX}:activeYearPickedIn`;
+/** The first year the app can hold records for. */
+export const FIRST_YEAR = 2025;
 
 /* ---------- year management ---------- */
 
-export function getActiveYear(): number {
-  if (typeof window === "undefined") return PROPERTY.year;
-  const raw = localStorage.getItem(YEAR_KEY);
-  const y = raw ? parseInt(raw, 10) : NaN;
-  return Number.isFinite(y) && y >= 2024 && y <= 2100 ? y : PROPERTY.year;
+/** The year it is now, in Nairobi. */
+export function calendarYear(now: Date = new Date()): number {
+  return new Date(now.getTime() + 3 * 3600_000).getUTCFullYear();
 }
 
-export function setActiveYear(y: number): void {
+/**
+ * The year the app works on: this year, unless another one was picked in
+ * Settings. A pick lasts only for the calendar year it was made in, so the app
+ * always moves to the new year by itself on 1 January.
+ */
+export function getActiveYear(now: Date = new Date()): number {
+  const current = calendarYear(now);
+  if (typeof window === "undefined") return current;
+  try {
+    const y = parseInt(localStorage.getItem(YEAR_KEY) ?? "", 10);
+    const pickedIn = parseInt(localStorage.getItem(YEAR_PICKED_KEY) ?? "", 10);
+    return pickedIn === current && y >= 2024 && y <= 2100 ? y : current;
+  } catch {
+    return current;
+  }
+}
+
+export function setActiveYear(y: number, now: Date = new Date()): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(YEAR_KEY, String(y));
+  const current = calendarYear(now);
+  try {
+    if (y === current) {
+      // Back to normal: follow the calendar again.
+      localStorage.removeItem(YEAR_KEY);
+      localStorage.removeItem(YEAR_PICKED_KEY);
+    } else {
+      localStorage.setItem(YEAR_KEY, String(y));
+      localStorage.setItem(YEAR_PICKED_KEY, String(current));
+    }
+  } catch {
+    /* storage blocked */
+  }
+}
+
+/** Every year with records to keep in step with the cloud, so old balances are never missed. */
+export function recordYears(now: Date = new Date()): number[] {
+  const last = Math.max(calendarYear(now), getActiveYear(now));
+  return Array.from({ length: last - FIRST_YEAR + 1 }, (_, i) => FIRST_YEAR + i);
 }
 
 /* ---------- month storage ---------- */

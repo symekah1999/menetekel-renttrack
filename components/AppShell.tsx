@@ -10,6 +10,7 @@ import { IconBuilding, IconCoins, IconChart, IconGear, IconLayers, IconGrid, Ico
 // Loaded only when first opened, so it costs nothing on page load.
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
 import SyncStatus from "./SyncStatus";
+import YearNotice from "./YearNotice";
 
 const LINKS = [
   { href: "/dashboard", label: "Dashboard", Icon: IconGrid, hint: "The building this month" },
@@ -151,6 +152,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </span>
         </header>
+        <YearNotice key={`year-${path}`} />
         <div className="route" key={path}>{children}</div>
         <footer className="site">
           <span>Menetekel Apartments · Nairobi, Kenya</span>

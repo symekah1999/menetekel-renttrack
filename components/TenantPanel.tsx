@@ -50,7 +50,7 @@ export default function TenantPanel({
     (form.vacant && !current.vacant) ||
     (!form.vacant && !!current.tenant && !!form.tenant.trim() && form.tenant.trim() !== current.tenant);
   const owed = useMemo(() => {
-    if (!changingPerson || from <= 0) return 0;
+    if (!changingPerson) return 0;
     return Math.max(0, earlierBalance(loadCumulative(from - 1, year), floor, unit, from));
   }, [changingPerson, from, year, floor, unit]);
 

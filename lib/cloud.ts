@@ -2,7 +2,8 @@
 
 import { getSupabase } from "./supabase";
 import type { MonthData } from "./store";
-import { loadPayments, savePayments } from "./store";
+import { loadPayments, recordYears, savePayments } from "./store";
+import { fetchAll } from "./fetchAll";
 import { mergeMonth, sameMonth } from "./merge";
 import { Payment, fromRow, mergePayments, toRow } from "./ledger";
 
@@ -56,9 +57,7 @@ function clearDirty(y: number, m: number) {
 export function hasUnsyncedChanges(): boolean {
   return (
     readDirty().length > 0 ||
-    [loadPayments(new Date().getFullYear()), loadPayments(new Date().getFullYear() - 1)]
-      .flat()
-      .some((p) => p.synced === false)
+    recordYears().some((y) => loadPayments(y).some((p) => p.synced === false))
   );
 }
 
@@ -205,12 +204,11 @@ export async function pushAllLocal(): Promise<number> {
 export async function pullPayments(years: number[]): Promise<void> {
   const sb = getSupabase();
   if (!sb) return;
-  const { data, error } = await sb
-    .from("payments")
-    .select("*")
-    .in("year", years)
-    .order("created_at", { ascending: true });
-  if (error || !data) return;
+  const data = await fetchAll((from, to) =>
+    sb.from("payments").select("*").in("year", years)
+      .order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to)
+  );
+  if (!data) return;
   for (const y of years) {
     const remote = data.filter((r) => Number(r.year) === y).map(fromRow);
     savePayments(y, mergePayments(loadPayments(y), remote));

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { cloudConfigured } from "@/lib/supabase";
 import { SYNC_EVENT, flushDirty, flushPayments, hasUnsyncedChanges } from "@/lib/cloud";
-import { getActiveYear } from "@/lib/store";
+import { recordYears } from "@/lib/store";
 
 
 type State = "synced" | "pending" | "offline";
@@ -23,9 +23,8 @@ export default function SyncStatus() {
     };
     const retry = async () => {
       if (!navigator.onLine) return refresh();
-      const y = getActiveYear();
       await flushDirty();
-      await flushPayments([y - 1, y]);
+      await flushPayments(recordYears());
       refresh();
     };
 

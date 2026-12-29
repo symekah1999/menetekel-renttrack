@@ -2,6 +2,7 @@
 
 import { getSupabase } from "./supabase";
 import { SYNC_EVENT } from "./cloud";
+import { fetchAll } from "./fetchAll";
 import { Expense, expenseFromRow, expenseToRow, mergeExpenses } from "./expenses";
 
 const key = (year: number) => `menetekel:expenses:${year}`;
@@ -48,8 +49,12 @@ export async function addExpense(e: Expense): Promise<void> {
 export async function pullExpenses(years: number[]): Promise<void> {
   const sb = getSupabase();
   if (!sb) return;
-  const { data, error } = await sb.from("expenses").select("*").in("year", years).order("created_at", { ascending: true });
-  if (error || !data) { if (error) lastError = error.message; return; }
+  const data = await fetchAll(
+    (from, to) => sb.from("expenses").select("*").in("year", years)
+      .order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to),
+    (message) => { lastError = message; }
+  );
+  if (!data) return;
   for (const y of years) {
     saveExpenses(y, mergeExpenses(loadExpenses(y), data.filter((r) => Number(r.year) === y).map(expenseFromRow)));
   }

@@ -1,10 +1,11 @@
 import { FLOORS, unitsForFloor } from "./config";
-import { EffEntry, loadMonthEffective, hasMonthData, getActiveYear } from "./store";
+import { EffEntry, FIRST_YEAR, loadMonthEffective, hasMonthData, loadMonth, getActiveYear } from "./store";
+import type { DebtCell } from "./ageing";
 import { UnitStatus, unitState } from "./status";
 
 /**
  * Cumulative view: what each unit has been charged and has paid across the
- * opened months of a year. Months themselves stand alone; this is the one
+ * opened months of a year, plus whatever it owed when the year began. Months themselves stand alone; this is the one
  * place where they are added together.
  */
 
@@ -22,9 +23,10 @@ export interface UnitCumulative {
   unit: string;
   merged: boolean;
   tenant: string;
+  broughtForward: number; // owed at the end of the year before (negative = ahead)
   billed: number; // total charged over the opened months
   paid: number;
-  balance: number; // billed - paid (negative = ahead)
+  balance: number; // brought forward + billed - paid (negative = ahead)
   monthsOwing: number; // opened months in which this unit still owes
   cells: MonthCell[]; // always 12, so months line up across units
 }
@@ -32,6 +34,7 @@ export interface UnitCumulative {
 export interface CumulativeTotals {
   billed: number;
   paid: number;
+  broughtForward: number; // building total owed at the end of the year before
   outstanding: number; // building total, net of any overpayments
   rate: number; // paid / billed, 0-100
   unitsOwing: number; // units whose cumulative balance is above zero
@@ -55,7 +58,7 @@ export interface Cumulative {
  * Build the cumulative view from twelve month slots (null = month not opened),
  * counting months 0..through inclusive. Pure, so it can be tested without a browser.
  */
-export function buildCumulative(months: (EffEntry[] | null)[], through: number): Cumulative {
+export function buildCumulative(months: (EffEntry[] | null)[], through: number, opening?: Map<string, number>): Cumulative {
   const last = Math.max(0, Math.min(11, through));
   const units: UnitCumulative[] = [];
 
@@ -78,7 +81,8 @@ export function buildCumulative(months: (EffEntry[] | null)[], through: number):
         if (st.balance > 0) monthsOwing++;
         cells.push({ month: m, opened: true, due: st.due, paid: st.paid, balance: st.balance, status: st.status });
       }
-      units.push({ floor: f, unit: def.label, merged: !!def.merged, tenant, billed, paid, balance: billed - paid, monthsOwing, cells });
+      const broughtForward = opening?.get(`${f}|${def.label}`) ?? 0;
+      units.push({ floor: f, unit: def.label, merged: !!def.merged, tenant, broughtForward, billed, paid, balance: broughtForward + billed - paid, monthsOwing, cells });
     }
   }
 
@@ -96,12 +100,14 @@ export function buildCumulative(months: (EffEntry[] | null)[], through: number):
     series.push({ month: m, billed: billedAll, paid: paidAll, opened });
   }
 
+  const broughtForward = units.reduce((s, u) => s + u.broughtForward, 0);
   return {
     units,
     totals: {
+      broughtForward,
       billed: billedAll,
       paid: paidAll,
-      outstanding: billedAll - paidAll,
+      outstanding: broughtForward + billedAll - paidAll,
       rate: billedAll > 0 ? Math.round((paidAll / billedAll) * 100) : 100,
       unitsOwing: units.filter((u) => u.balance > 0).length,
       monthsOpened,
@@ -110,17 +116,50 @@ export function buildCumulative(months: (EffEntry[] | null)[], through: number):
   };
 }
 
+/**
+ * Each unit's month balances from the years before `year`. Months are counted
+ * from January of `year`, so December of the year before is -1.
+ */
+export function earlierYearCells(year = getActiveYear()): Map<string, (DebtCell & { vacant: boolean })[]> {
+  const out = new Map<string, (DebtCell & { vacant: boolean })[]>();
+  for (let y = FIRST_YEAR; y < year; y++) {
+    for (let m = 0; m < 12; m++) {
+      if (!hasMonthData(m, y)) continue;
+      for (const e of loadMonthEffective(m, y)) {
+        const k = `${e.floor}|${e.unit}`;
+        const list = out.get(k) ?? [];
+        list.push({ month: (y - year) * 12 + m, balance: unitState(e, true).balance, vacant: e.vacant });
+        out.set(k, list);
+      }
+    }
+  }
+  return out;
+}
+
+/** What each unit owed (or was ahead by) when `year` began. */
+export function openingBalances(year = getActiveYear()): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [k, cells] of earlierYearCells(year)) out.set(k, cells.reduce((s, c) => s + c.balance, 0));
+  return out;
+}
+
 /** Read the active year's saved months and build the cumulative view. */
 export function loadCumulative(through: number, year = getActiveYear()): Cumulative {
   const months = Array.from({ length: 12 }, (_, m) =>
     m <= through && hasMonthData(m, year) ? loadMonthEffective(m, year) : null
   );
-  return buildCumulative(months, through);
+  const cum = buildCumulative(months, through, openingBalances(year));
+  // Before the year's first month is opened, name whoever was there last.
+  if (cum.totals.monthsOpened === 0) {
+    const last = loadMonth(through, year);
+    for (const u of cum.units) u.tenant = last.find((r) => r.floor === u.floor && r.unit === u.unit)?.tenant ?? "";
+  }
+  return cum;
 }
 
-/** What a unit still owed from the months before `month` (0 if none). */
+/** What a unit still owed from the months before `month` (0 if none), earlier years included. */
 export function earlierBalance(cum: Cumulative, floor: number, unit: string, month: number): number {
   const u = cum.units.find((x) => x.floor === floor && x.unit === unit);
   if (!u) return 0;
-  return u.cells.filter((c) => c.opened && c.month < month).reduce((s, c) => s + c.balance, 0);
+  return u.cells.filter((c) => c.opened && c.month < month).reduce((s, c) => s + c.balance, u.broughtForward);
 }

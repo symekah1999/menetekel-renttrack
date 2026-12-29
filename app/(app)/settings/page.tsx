@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PROPERTY } from "@/lib/config";
-import { getActiveYear, setActiveYear, exportBackup, importBackup } from "@/lib/store";
+import { FIRST_YEAR, calendarYear, getActiveYear, setActiveYear, exportBackup, importBackup } from "@/lib/store";
 import { cloudConfigured } from "@/lib/supabase";
 import { getMyProfile, listProfiles, setApproved, pushAllLocal, Profile } from "@/lib/cloud";
 import { loadDemoData } from "@/lib/demo";
@@ -14,11 +14,13 @@ import Fold from "@/components/Fold";
 import Intro from "@/components/Intro";
 import ThemeSwitch from "@/components/ThemeSwitch";
 import CalmSwitch from "@/components/CalmSwitch";
+import { YEAR_EVENT } from "@/components/YearNotice";
 
-const YEARS = [2025, 2026, 2027, 2028, 2029, 2030];
+/** From the first year of records to next year. */
+const yearChoices = () => Array.from({ length: calendarYear() + 2 - FIRST_YEAR }, (_, i) => FIRST_YEAR + i);
 
 function SettingsPageInner() {
-  const [year, setYear] = useState(2026);
+  const [year, setYear] = useState(() => calendarYear());
   const [msg, setMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [me, setMe] = useState<Profile | null>(null);
@@ -52,7 +54,10 @@ function SettingsPageInner() {
   function changeYear(y: number) {
     setActiveYear(y);
     setYear(y);
-    setMsg(`Active year is now ${y}. Collect and Reports now work on ${y}.`);
+    window.dispatchEvent(new Event(YEAR_EVENT));
+    setMsg(y === calendarYear()
+      ? `Back to ${y}. The app moves to each new year by itself.`
+      : `Now showing ${y}. Payments you record go into ${y} until you switch back.`);
   }
 
   function doExport() {
@@ -144,11 +149,11 @@ function SettingsPageInner() {
 
       <Fold id="year" title="Active year" hint="Which year Collect and Reports show">
         <p className="muted mb-16">
-          Each year keeps its own records. Switching to a new year leaves the old one saved, and
-          tenant names and unpaid balances carry across.
+          The app moves to each new year by itself on 1 January. Tenants and rents carry across, and unpaid
+          balances are brought forward on the Cumulative page. Pick an earlier year here to look back or to record a late payment.
         </p>
         <div className="seg" role="group" aria-label="Year">
-          {YEARS.map((y) => (
+          {yearChoices().map((y) => (
             <button key={y} aria-pressed={y === year} onClick={() => changeYear(y)}>{y}</button>
           ))}
         </div>

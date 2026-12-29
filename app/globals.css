@@ -451,7 +451,13 @@ table.data tfoot td { font-weight: 700; background: var(--surface-2); border-top
 .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: 14px 16px; }
 .kpi dt { font-size: 13px; color: var(--ink-3); }
 .kpi dd { font-family: var(--font-display); font-weight: 700; font-size: 21px; letter-spacing: -0.4px; margin-top: 2px; }
-@media (max-width: 860px) { .kpis, .kpis-4 { grid-template-columns: repeat(2, 1fr) !important; } }
+@media (max-width: 860px) {
+  .kpis, .kpis-4 { grid-template-columns: repeat(2, 1fr) !important; }
+  .kpis-5 > :first-child { grid-column: 1 / -1; }
+}
+.year-notice { padding-top: 16px; margin-bottom: -8px; }
+.year-notice .banner { align-items: center; flex-wrap: wrap; margin-bottom: 0; }
+.year-notice .banner > span { flex: 1 1 200px; }
 
 .bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-items: end; height: 150px; }
 .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 6px; }

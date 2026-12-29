@@ -7,7 +7,7 @@ import { ageDebts, BUCKETS } from "@/lib/ageing";
 import { ReportData } from "./data";
 import { IconDownload } from "@/components/Icons";
 
-/** What is owed across the year so far, by how long it has been owed. */
+/** What is owed up to a month, earlier years included, by how long it has been owed. */
 export default function Arrears({ d, month, setMonth }: { d: ReportData; month: number; setMonth: (m: number) => void }) {
   const asOf = useMemo(() => {
     const now = new Date();
@@ -18,12 +18,13 @@ export default function Arrears({ d, month, setMonth }: { d: ReportData; month: 
     const lastFacts = [...d.facts.slice(0, month + 1)].reverse().find((f) => f.opened);
     if (!lastFacts) return [];
     return lastFacts.units.map((u) => {
+      const old = (d.earlier.get(`${u.floor}|${u.unit}`) ?? []).filter((c) => !c.vacant);
       const cells = d.facts.slice(0, month + 1).filter((m) => m.opened)
         .map((m) => ({ month: m.month, balance: m.units.find((x) => x.floor === u.floor && x.unit === u.unit && x.status !== "vacant")?.balance ?? 0 }));
-      const b = ageDebts(cells, d.year, PROPERTY.dueDay, asOf);
+      const b = ageDebts([...old, ...cells], d.year, PROPERTY.dueDay, asOf);
       return { floor: u.floor, unit: u.unit, tenant: u.tenant, b, total: b.reduce((s, v) => s + v, 0) };
     }).filter((r) => r.total > 0).sort((a, b) => b.b[3] - a.b[3] || b.total - a.total);
-  }, [d.facts, month, d.year, asOf]);
+  }, [d.facts, d.earlier, month, d.year, asOf]);
 
   const sums = BUCKETS.map((_, i) => rows.reduce((s, r) => s + r.b[i], 0));
   const total = sums.reduce((s, v) => s + v, 0);
@@ -46,7 +47,7 @@ export default function Arrears({ d, month, setMonth }: { d: ReportData; month: 
         </select>
         <button className="btn btn-line btn-sm" disabled={rows.length === 0} onClick={csv}><IconDownload /> CSV</button>
       </div>
-      <p className="muted small mb-16">Each month&apos;s unpaid balance is aged from that month&apos;s due day (the {PROPERTY.dueDay}th). Overpayments clear the oldest debt first. Older debts are harder to recover, so chase them first.</p>
+      <p className="muted small mb-16">Each month&apos;s unpaid balance is aged from that month&apos;s due day (the {PROPERTY.dueDay}th). Debts from earlier years are included. Overpayments clear the oldest debt first. Older debts are harder to recover, so chase them first.</p>
 
       <dl className="kpis rkpis stagger">
         {BUCKETS.map((l, i) => (

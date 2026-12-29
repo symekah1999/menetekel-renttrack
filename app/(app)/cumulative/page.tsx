@@ -14,8 +14,8 @@ import Amt from "@/components/Amt";
 import DensityToggle, { useDensity } from "@/components/DensityToggle";
 import { IconChat, IconChevron } from "@/components/Icons";
 
-function Outstanding({ series, through }: { series: { month: number; billed: number; paid: number; opened: boolean }[]; through: number }) {
-  const pts = series.map((p) => ({ m: p.month, out: p.billed - p.paid, shown: p.month <= through && p.opened }));
+function Outstanding({ series, opening, through }: { series: { month: number; billed: number; paid: number; opened: boolean }[]; opening: number; through: number }) {
+  const pts = series.map((p) => ({ m: p.month, out: opening + p.billed - p.paid, shown: p.month <= through && p.opened }));
   const max = Math.max(1, ...pts.map((p) => (p.shown ? Math.max(p.out, 0) : 0)));
   return (
     <div className="bars" role="img"
@@ -66,6 +66,8 @@ function CumulativeInner() {
 
   if (!cum) return null;
   const t = cum.totals;
+  const hasForward = cum.units.some((u) => u.broughtForward !== 0);
+  const signed = (n: number) => (n > 0 ? n.toLocaleString() : n < 0 ? `Ahead ${(-n).toLocaleString()}` : "—");
   const rows = cum.units
     .filter((u) => floor === "all" || u.floor === floor)
     .filter((u) => !onlyOwing || u.balance > 0)
@@ -91,17 +93,21 @@ function CumulativeInner() {
       <div className="mb-16">
         <Intro>
         Months stand on their own everywhere else in RentTrack. This page is the one place they are added together:
-        what each unit has been charged and has paid since January, and what is still outstanding.
+        what each unit has been charged and has paid since January, anything it still owed from the year before,
+        and what is outstanding now.
       </Intro>
       </div>
 
-      {t.monthsOpened === 0 ? (
+      {t.monthsOpened === 0 && !hasForward ? (
         <div className="banner" role="note">
           <span>No months have been opened up to {MONTHS[through]}. Open one from <Link href="/collect" className="inline-link">Collect rent</Link> and its totals will appear here.</span>
         </div>
       ) : (
         <>
-          <dl className="kpis kpis-4 stagger">
+          <dl className={`kpis ${hasForward ? "kpis-5" : "kpis-4"} stagger`}>
+            {hasForward && (
+              <div className="kpi"><dt>{t.broughtForward < 0 ? `Ahead from ${year - 1}` : `Brought forward from ${year - 1}`}</dt><dd className={t.broughtForward > 0 ? "owe" : "ok"}><Amt n={Math.abs(t.broughtForward)} /></dd></div>
+            )}
             <div className="kpi"><dt>Charged, {t.monthsOpened} month{t.monthsOpened === 1 ? "" : "s"}</dt><dd><Amt n={t.billed} /></dd></div>
             <div className="kpi"><dt>Collected</dt><dd className="ok"><Amt n={t.paid} /></dd></div>
             <div className="kpi"><dt>Outstanding</dt><dd className={t.outstanding > 0 ? "owe" : "ok"}><Amt n={Math.max(t.outstanding, 0)} /></dd></div>
@@ -111,10 +117,10 @@ function CumulativeInner() {
           <section className="card mb-24" aria-labelledby="trend">
             <div className="row between wrap gap-8 mb-4">
               <h2 className="h2" id="trend">Outstanding at the end of each month</h2>
-              <span className="pill pill-brand">{t.rate}% of everything charged is collected</span>
+              {t.billed > 0 && <span className="pill pill-brand">{t.rate}% of everything charged in {year} is collected</span>}
             </div>
-            <p className="muted small mb-16">Charged so far {fmt(t.billed)}, collected {fmt(t.paid)}. A bar shrinks when tenants pay off earlier months.</p>
-            <Outstanding series={cum.series} through={through} />
+            <p className="muted small mb-16">Charged so far {fmt(t.billed)}, collected {fmt(t.paid)}{hasForward ? `, on top of what was brought forward from ${year - 1}` : ""}. A bar shrinks when tenants pay off earlier months.</p>
+            <Outstanding series={cum.series} opening={t.broughtForward} through={through} />
           </section>
 
           <Timelapse through={through} />
@@ -143,6 +149,7 @@ function CumulativeInner() {
                 <thead>
                   <tr>
                     <th>Unit</th><th>Tenant</th>
+                    {hasForward && <th className="right">From {year - 1}</th>}
                     <th className="right">Charged</th><th className="right">Paid</th><th className="right">Outstanding</th>
                     <th>Month by month</th><th><span className="sr-only">Reminder</span></th>
                   </tr>
@@ -152,6 +159,7 @@ function CumulativeInner() {
                     <tr key={`${u.floor}|${u.unit}`}>
                       <td><span className="pill pill-brand">F{u.floor} · {u.unit.replace(/^Unit /, "")}</span></td>
                       <td>{u.tenant || <span className="faint">No name</span>}</td>
+                      {hasForward && <td className={`right num ${u.broughtForward > 0 ? "owe" : u.broughtForward < 0 ? "ok" : "faint"}`}>{signed(u.broughtForward)}</td>}
                       <td className="right num">{u.billed.toLocaleString()}</td>
                       <td className="right num ok">{u.paid.toLocaleString()}</td>
                       <td className={`right num strong ${u.balance > 0 ? "owe" : "ok"}`}>
@@ -168,7 +176,7 @@ function CumulativeInner() {
                     </tr>
                   ))}
                   {rows.length === 0 && (
-                    <tr><td colSpan={7} className="muted" style={{ padding: 24, textAlign: "center" }}>Nothing matches. Every unit here is clear.</td></tr>
+                    <tr><td colSpan={hasForward ? 8 : 7} className="muted" style={{ padding: 24, textAlign: "center" }}>Nothing matches. Every unit here is clear.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -186,6 +194,13 @@ function CumulativeInner() {
                     <div><dt>Paid</dt><dd className="ok">{u.paid.toLocaleString()}</dd></div>
                     <div><dt>{u.balance < 0 ? "Ahead" : "Outstanding"}</dt><dd className={u.balance > 0 ? "owe" : ""}>{Math.abs(u.balance).toLocaleString()}</dd></div>
                   </dl>
+                  {u.broughtForward !== 0 && (
+                    <p className="muted small mb-8">
+                      {u.broughtForward > 0
+                        ? <>Includes <b className="owe">{u.broughtForward.toLocaleString()}</b> brought forward from {year - 1}</>
+                        : <>Includes <b className="ok">{(-u.broughtForward).toLocaleString()}</b> paid ahead in {year - 1}</>}
+                    </p>
+                  )}
                   <Strip cells={u.cells} through={through} />
                   {u.balance > 0 && (
                     <a className="btn btn-line btn-sm mt-12" target="_blank" rel="noreferrer" href={remind(u)}><IconChat /> Remind</a>

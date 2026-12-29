@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PROPERTY } from "@/lib/config";
 import { EffEntry, applyLedger, getActiveYear, hasMonthData, loadMonth, loadPayments } from "@/lib/store";
+import { earlierYearCells } from "@/lib/cumulative";
 import { SYNC_EVENT } from "@/lib/cloud";
 import { MonthFacts, monthFacts } from "@/lib/reportData";
 import type { Payment } from "@/lib/ledger";
@@ -16,6 +17,8 @@ export interface ReportData {
   payments: Payment[];
   expenses: Expense[];
   facts: MonthFacts[];
+  /** Unit balances from earlier years, so an old debt keeps ageing after 1 January. */
+  earlier: ReturnType<typeof earlierYearCells>;
   reload: () => void;
 }
 
@@ -37,7 +40,7 @@ export function useReportData(): ReportData | null {
     const facts = rows.map((r, m) => monthFacts(r, payments, year, m, PROPERTY.dueDay));
     const now = new Date();
     const current = now.getFullYear() === year ? now.getMonth() : now.getFullYear() > year ? 11 : 0;
-    return { year, current, rows, payments, expenses: loadExpenses(year), facts, reload: () => setTick((t) => t + 1) };
+    return { year, current, rows, payments, expenses: loadExpenses(year), facts, earlier: earlierYearCells(year), reload: () => setTick((t) => t + 1) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, tick]);
 }

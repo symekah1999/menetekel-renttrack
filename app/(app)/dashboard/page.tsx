@@ -107,9 +107,9 @@ function DashboardPage() {
               <p className="hero-sub">
                 collected of {fmt(t.totalDue)} due · {t.fullyPaid} of {t.occupied} occupied units clear
               </p>
-              {cum && cum.totals.outstanding > 0 && (
+              {cum && cum.totals.outstanding > 0 && (month > 0 || cum.totals.broughtForward !== 0) && (
                 <p className="hero-sub soft">
-                  Across {MONTHS[0]} to {MONTHS[month]}, <Link href="/cumulative" className="hero-link">{fmt(cum.totals.outstanding)} is still outstanding</Link>.
+                  {cum.totals.broughtForward !== 0 ? `With balances from ${year - 1}` : `Across ${MONTHS[0]} to ${MONTHS[month]}`}, <Link href="/cumulative" className="hero-link">{fmt(cum.totals.outstanding)} is still outstanding</Link>.
                 </p>
               )}
               <div className="hero-actions">

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabase, cloudConfigured } from "@/lib/supabase";
 import { getMyProfile, pullYears, pullPayments, flushDirty, flushPayments } from "@/lib/cloud";
-import { getActiveYear } from "@/lib/store";
+import { recordYears } from "@/lib/store";
 import { IconInfo } from "./Icons";
 import LaunchMark from "./LaunchMark";
 import { flushExpenses, pullExpenses } from "@/lib/expensesStore";
@@ -50,13 +50,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         setPhase("unapproved");
         return;
       }
-      const y = getActiveYear();
+      const years = recordYears();
       // Send anything typed offline first, then bring down what others did.
       await flushDirty();
-      await flushPayments([y - 1, y]);
-      await Promise.all([pullYears([y - 1, y]), pullPayments([y - 1, y])]);
+      await flushPayments(years);
+      await Promise.all([pullYears(years), pullPayments(years)]);
       // Expenses are optional: if their table is missing, the rest of the app still loads.
-      try { await flushExpenses([y - 1, y]); await pullExpenses([y - 1, y]); } catch { /* ignore */ }
+      try { await flushExpenses(years); await pullExpenses(years); } catch { /* ignore */ }
       await hold;
       if (!cancelled) setPhase("ready");
     }
