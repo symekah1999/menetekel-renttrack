@@ -1,4 +1,5 @@
 import jsPDF from "jspdf";
+import { GOLD, NAVY } from "./exportPdf";
 import {
   ACCEPT_AFTER, AgreementFields, CLAUSES, INTRO_AFTER_ROOM, INTRO_BEFORE_ROOM, LETTERHEAD, REF_LINE, roman,
 } from "./agreement";
@@ -37,7 +38,9 @@ export function buildTenancyAgreement(f: AgreementFields, sig: AgreementSignatur
   const W = 210 - 2 * M;
   doc.setTextColor(20);
 
-  // letterhead
+  // letterhead, with the same violet and gold as every other document
+  doc.setFillColor(...NAVY); doc.rect(0, 0, 210, 7, "F");
+  doc.setFillColor(...GOLD); doc.rect(0, 7, 210, 1.2, "F");
   doc.setFont("times", "bold"); doc.setFontSize(15);
   doc.text(LETTERHEAD[0], 105, 22, { align: "center" });
   doc.setFontSize(11);

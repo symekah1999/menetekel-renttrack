@@ -23,6 +23,7 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@types/node": "^22.15.0",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19.1.0",

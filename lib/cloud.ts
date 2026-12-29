@@ -4,6 +4,7 @@ import { getSupabase } from "./supabase";
 import type { MonthData } from "./store";
 import { loadPayments, recordYears, savePayments } from "./store";
 import { fetchAll } from "./fetchAll";
+import type { Role } from "./roles";
 import { mergeMonth, sameMonth } from "./merge";
 import { Payment, fromRow, mergePayments, toRow } from "./ledger";
 
@@ -21,7 +22,7 @@ export interface Profile {
   id: string;
   email: string;
   approved: boolean;
-  role: "owner" | "member";
+  role: Role;
   created_at: string;
 }
 
@@ -297,4 +298,11 @@ export async function setApproved(id: string, approved: boolean): Promise<boolea
   if (!sb) return false;
   const { error } = await sb.from("profiles").update({ approved }).eq("id", id);
   return !error;
+}
+
+export async function setMemberRole(id: string, role: Role): Promise<boolean> {
+  const sb = getSupabase();
+  if (!sb || role === "owner") return false; // ownership is never handed over from here
+  const { data, error } = await sb.from("profiles").update({ role }).eq("id", id).neq("role", "owner").select("id");
+  return !error && data?.length === 1;
 }

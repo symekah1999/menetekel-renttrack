@@ -1,6 +1,5 @@
-"use client";
-
 import { FLOORS, unitsForFloor, PROPERTY } from "./config";
+import { plannedRentsFor, readPlans } from "./rentPlan";
 import { Payment, ledgerTotal, receiptsFor } from "./ledger";
 
 export interface Entry {
@@ -152,18 +151,19 @@ export function hasMonthData(mi: number, year = getActiveYear()): boolean {
 }
 
 /** Latest saved month before (year, mi), same year first then previous year. */
-function previousSavedMonth(mi: number, year: number): { data: MonthData } | null {
+function previousSavedMonth(mi: number, year: number): { year: number; month: number; data: MonthData } | null {
   for (let m = mi - 1; m >= 0; m--) {
-    if (hasMonthData(m, year)) return { data: loadMonth(m, year) };
+    if (hasMonthData(m, year)) return { year, month: m, data: loadMonth(m, year) };
   }
   for (let m = 11; m >= 0; m--) {
-    if (hasMonthData(m, year - 1)) return { data: loadMonth(m, year - 1) };
+    if (hasMonthData(m, year - 1)) return { year: year - 1, month: m, data: loadMonth(m, year - 1) };
   }
   return null;
 }
 
 export function blankMonth(mi: number, year = getActiveYear()): MonthData {
   const prev = previousSavedMonth(mi, year);
+  const planned = typeof window === "undefined" ? {} : plannedRentsFor(readPlans(), year, mi, prev);
   const rows: Entry[] = [];
   for (const f of FLOORS) {
     for (const u of unitsForFloor(f)) {
@@ -171,8 +171,8 @@ export function blankMonth(mi: number, year = getActiveYear()): MonthData {
       rows.push({
         floor: f,
         unit: u.label,
-        // A new month copies the rent from the month before, so a rent change carries forward.
-        rent: carry?.rent ?? u.rent,
+        // A new month copies the rent from the month before, unless a change was planned for it.
+        rent: planned[`${f}|${u.label}`] ?? carry?.rent ?? u.rent,
         merged: !!u.merged,
         tenant: carry?.tenant ?? "",
         phone: carry?.phone ?? "",
@@ -334,8 +334,8 @@ export function floorTotalsFull(mi: number, floor: number, year = getActiveYear(
 
 /* ---------- backup / restore ---------- */
 
-/** Keys that hold real records (months, payment and expense ledgers, active year), not sync bookkeeping. */
-const DATA_KEY = /^menetekel:(\d{4}:\d{1,2}|(?:payments|expenses):\d{4}|activeYear)$/;
+/** Keys that hold real records (months, ledgers, repairs, meter readings, move-outs, settings, active year), not sync bookkeeping. */
+const DATA_KEY = /^menetekel:(\d{4}:\d{1,2}|(?:payments|expenses):\d{4}|t:(?:settings|repairs|meter_readings|moveouts)|activeYear)$/;
 
 export function exportBackup(): string {
   const data: Record<string, string> = {};

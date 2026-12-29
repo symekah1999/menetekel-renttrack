@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { PROPERTY } from "@/lib/config";
 import { FIRST_YEAR, calendarYear, getActiveYear, switchYear, exportBackup, importBackup } from "@/lib/store";
 import { cloudConfigured } from "@/lib/supabase";
-import { getMyProfile, listProfiles, setApproved, pushAllLocal, Profile } from "@/lib/cloud";
+import { getMyProfile, listProfiles, setApproved, setMemberRole, pushAllLocal, Profile } from "@/lib/cloud";
 import { loadDemoData } from "@/lib/demo";
 import AuthGuard from "@/components/AuthGuard";
 import { IconDownload, IconUpload, IconCheck } from "@/components/Icons";
@@ -12,6 +12,11 @@ import RentEditor from "@/components/RentEditor";
 import AccountCard from "@/components/AccountCard";
 import Fold from "@/components/Fold";
 import Intro from "@/components/Intro";
+import PasskeyCard from "@/components/PasskeyCard";
+import CloudBackups from "@/components/CloudBackups";
+import RentPlanner from "@/components/RentPlanner";
+import { settingsTable } from "@/lib/settingsStore";
+import { ROLE_LABEL, Role, asRole, isManager, useRole } from "@/lib/roles";
 import ThemeSwitch from "@/components/ThemeSwitch";
 import CalmSwitch from "@/components/CalmSwitch";
 
@@ -35,6 +40,15 @@ function SettingsPageInner() {
       });
     }
   }, []);
+
+  const role = useRole();
+  // The caretaker role is only offered once the database knows how to enforce it.
+  const [ready2, setReady2] = useState(false);
+  useEffect(() => { settingsTable.sync().then(() => setReady2(cloudConfigured() && !settingsTable.missing())).catch(() => { /* offline */ }); }, []);
+  async function changeRole(p: Profile, r: Role) {
+    if (await setMemberRole(p.id, r)) { setTeam((t) => t.map((x) => (x.id === p.id ? { ...x, role: r } : x))); setMsg(`${p.email} is now a ${ROLE_LABEL[r].toLowerCase()}. It takes effect the next time they open a page.`); }
+    else setMsg("Could not change that. Check your connection and try again.");
+  }
 
   async function toggleApproval(p: Profile) {
     const ok = await setApproved(p.id, !p.approved);
@@ -106,12 +120,13 @@ function SettingsPageInner() {
       )}
 
       <AccountCard />
+      <PasskeyCard onMsg={setMsg} />
 
       {cloudConfigured() && me?.role === "owner" && (
         <Fold id="team" title="Team" hint="Who can see and edit the records">
           <p className="muted mb-16">
-            Everyone who has made an account. Approved members can see and edit all building records;
-            anyone else sees nothing.
+            Everyone who has made an account. Managers can see and change everything. A caretaker can record payments,
+            water and repairs, and sees no expenses or reports. Anyone not approved sees nothing.
           </p>
           {team.length === 0 ? (
             <p className="faint">Loading members…</p>
@@ -124,9 +139,14 @@ function SettingsPageInner() {
                       {p.email} {p.role === "owner" && <span className="pill pill-brand" style={{ marginLeft: 6 }}>Owner</span>}
                     </div>
                     <div className={`small ${p.approved ? "ok" : "owe"}`}>
-                      {p.approved ? "Approved, full access" : "Waiting for approval, no access"}
+                      {p.approved ? `Approved, ${ROLE_LABEL[asRole(p.role)].toLowerCase()} access` : "Waiting for approval, no access"}
                     </div>
                   </div>
+                  {p.role !== "owner" && ready2 && (
+                    <select className="select" style={{ width: 130 }} aria-label={`Role of ${p.email}`} value={asRole(p.role)} onChange={(e) => changeRole(p, e.target.value as Role)}>
+                      <option value="member">Manager</option><option value="caretaker">Caretaker</option>
+                    </select>
+                  )}
                   {p.role !== "owner" && (
                     <button className={`btn btn-sm ${p.approved ? "btn-line" : "btn-primary"}`} onClick={() => toggleApproval(p)}>
                       {p.approved ? "Revoke" : "Approve"}
@@ -145,7 +165,7 @@ function SettingsPageInner() {
         </Fold>
       )}
 
-      <Fold id="year" title="Active year" hint="Which year Collect and Reports show">
+      {isManager(role) && <Fold id="year" title="Active year" hint="Which year Collect and Reports show">
         <p className="muted mb-16">
           The app moves to each new year by itself on 1 January. Tenants and rents carry across, and unpaid
           balances are brought forward on the Cumulative page. Pick an earlier year here to look back or to record a late payment.
@@ -155,7 +175,7 @@ function SettingsPageInner() {
             <button key={y} aria-pressed={y === year} onClick={() => changeYear(y)}>{y}</button>
           ))}
         </div>
-      </Fold>
+      </Fold>}
 
       <Fold id="appearance" title="Appearance" hint="Theme and Calm mode">
         <p className="muted mb-16">Applies to this device only.</p>
@@ -164,7 +184,7 @@ function SettingsPageInner() {
         <CalmSwitch />
       </Fold>
 
-      <Fold id="backup" title="Backup and restore" hint="Download or restore all records">
+      {isManager(role) && <Fold id="backup" title="Backup and restore" hint="Download or restore all records">
         <p className="muted mb-16">
           {local
             ? "Records live in this browser only. Export a backup regularly; it also moves your data between phone and laptop."
@@ -176,7 +196,8 @@ function SettingsPageInner() {
           <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: "none" }} aria-label="Choose a backup file"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) doImport(f); }} />
         </div>
-      </Fold>
+        {cloudConfigured() && me?.role === "owner" && <CloudBackups />}
+      </Fold>}
 
       {local && (
         <Fold id="demo" title="Try it with sample data" hint="Fictional tenants for exploring">
@@ -200,7 +221,7 @@ function SettingsPageInner() {
         ))}
       </Fold>
 
-      <RentEditor key={year} year={year} onDone={setMsg} />
+      {isManager(role) && <><RentEditor key={year} year={year} onDone={setMsg} /><RentPlanner onDone={setMsg} /></>}
     </main>
   );
 }

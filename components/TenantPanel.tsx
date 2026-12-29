@@ -12,6 +12,7 @@ import { agreementFields } from "@/lib/agreement";
 import type { AgreementSignatures } from "@/lib/agreementPdf";
 import { nairobiDate } from "@/lib/ledger";
 import SignaturePad from "./SignaturePad";
+import MoveOutSheet from "./MoveOutSheet";
 
 /** Side panel to fill in or change a unit's tenant, effective from a chosen month. */
 export default function TenantPanel({
@@ -27,6 +28,7 @@ export default function TenantPanel({
   onSaved: (msg: string) => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const leavingRef = useRef(false);
   const [form, setForm] = useState<TenantDetails>(current);
   const [from, setFrom] = useState(defaultFrom);
   const [errs, setErrs] = useState<string[]>([]);
@@ -35,7 +37,7 @@ export default function TenantPanel({
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !leavingRef.current) onClose(); };
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -60,6 +62,7 @@ export default function TenantPanel({
   // The old number would send M-Pesa prompts to the wrong person.
   const oldPhoneKept = changingPerson && !form.vacant && !!form.phone.trim() && form.phone.trim() === current.phone.trim();
 
+  const [leaving, setLeaving] = useState(false);
   const [signing, setSigning] = useState(false);
   const [sigs, setSigs] = useState<AgreementSignatures>({});
   async function agreement() {
@@ -204,6 +207,13 @@ export default function TenantPanel({
           </div>
         </section>
 
+        {!current.vacant && current.tenant && (
+          <section className="card card-flat mt-16" aria-labelledby="tm">
+            <h3 className="h3 mb-8" id="tm">Moving out</h3>
+            <p className="muted small mb-12">Work out the deposit refund, print or sign the final statement, and free the unit.</p>
+            <button type="button" className="btn btn-line" onClick={() => { leavingRef.current = true; setLeaving(true); }}>Start a move-out</button>
+          </section>
+        )}
         <section className="card card-flat mt-16" aria-labelledby="th">
           <h3 className="h3 mb-12" id="th">Who has lived here in {year}</h3>
           {history.length === 0 ? (
@@ -223,6 +233,7 @@ export default function TenantPanel({
           </p>
         </section>
       </aside>
+      {leaving && <MoveOutSheet year={year} month={defaultFrom} floor={floor} unit={unit} d={current} onClose={() => { leavingRef.current = false; setLeaving(false); }} onSaved={(m) => { onSaved(m); onClose(); }} />}
     </>
   );
 }

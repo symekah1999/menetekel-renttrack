@@ -121,3 +121,9 @@ export const IconFilter = (p: P) => (
 export const IconPen = (p: P) => (
   <svg {...base(p)}><path d="m4 20 1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z" /></svg>
 );
+export const IconDrop = (p: P) => (
+  <svg {...base(p)}><path d="M12 3s6.5 6.6 6.5 11.2A6.5 6.5 0 0 1 12 21a6.5 6.5 0 0 1-6.5-6.8C5.5 9.600 12 3 12 3Z" /></svg>
+);
+export const IconWrench = (p: P) => (
+  <svg {...base(p)}><path d="M14.500 6.500a4 4 0 0 1 5-3.800l-2.600 2.600 1.800 1.800 2.600-2.600a4 4 0 0 1-5.300 4.900L7.500 18a2.100 2.100 0 0 1-3-3L13 6.500" /></svg>
+);

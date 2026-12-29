@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { asRole, mayOpen, setRole } from "@/lib/roles";
+import { settingsTable } from "@/lib/settingsStore";
 import { getSupabase, cloudConfigured } from "@/lib/supabase";
 import { getMyProfile, pullYears, pullPayments, flushDirty, flushPayments } from "@/lib/cloud";
 import { recordYears } from "@/lib/store";
@@ -9,10 +11,11 @@ import { IconInfo } from "./Icons";
 import LaunchMark from "./LaunchMark";
 import { flushExpenses, pullExpenses } from "@/lib/expensesStore";
 
-type Phase = "loading" | "local" | "unapproved" | "ready";
+type Phase = "loading" | "local" | "unapproved" | "closed" | "ready";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const path = usePathname();
   const [phase, setPhase] = useState<Phase>("loading");
   const [email, setEmail] = useState("");
   // The building draws itself the first time the app opens in a session; later pages just fade in.
@@ -50,11 +53,14 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         setPhase("unapproved");
         return;
       }
+      const role = asRole(profile.role);
+      setRole(role);
+      if (!mayOpen(role, path)) { setPhase("closed"); return; }
       const years = recordYears();
       // Send anything typed offline first, then bring down what others did.
       await flushDirty();
       await flushPayments(years);
-      await Promise.all([pullYears(years), pullPayments(years)]);
+      await Promise.all([pullYears(years), pullPayments(years), settingsTable.sync().catch(() => { /* optional until release 2 is set up */ })]);
       // Expenses are optional: if their table is missing, the rest of the app still loads.
       try { await flushExpenses(years); await pullExpenses(years); } catch { /* ignore */ }
       await hold;
@@ -62,7 +68,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     }
     boot();
     return () => { cancelled = true; };
-  }, [router]);
+  }, [router, path]);
 
   if (phase === "loading" && intro) return <LaunchMark />;
 
@@ -75,6 +81,16 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         <div className="sk" style={{ height: 18, width: "min(520px, 95%)", marginBottom: 24 }} />
         <div className="sk" style={{ height: 300, borderRadius: 18 }} />
       </main>
+    );
+  }
+
+  if (phase === "closed") {
+    return (
+      <main className="shell page" style={{ maxWidth: 520 }}><div className="card" style={{ marginTop: 40 }}>
+        <h1 className="h2 mb-8">This page is for managers</h1>
+        <p className="muted mb-16">Your account can collect rent, read water meters and log repairs.</p>
+        <button className="btn btn-primary" onClick={() => router.push("/dashboard")}>Go to the dashboard</button>
+      </div></main>
     );
   }
 

@@ -7,6 +7,7 @@ import { getActiveYear, loadMonth, loadPayments } from "@/lib/store";
 import { SYNC_EVENT } from "@/lib/cloud";
 import { ActivityFilter, buildActivity } from "@/lib/activity";
 import type { Payment } from "@/lib/ledger";
+import Changes from "@/components/Changes";
 import AuthGuard from "@/components/AuthGuard";
 import Intro from "@/components/Intro";
 import Amt from "@/components/Amt";
@@ -33,6 +34,7 @@ function ActivityInner() {
   const [q, setQ] = useState("");
   const [tick, setTick] = useState(0);
   const [limit, setLimit] = useState(14);
+  const [view, setView] = useState<"money" | "changes">("money");
 
   useEffect(() => {
     setYear(getActiveYear());
@@ -69,6 +71,9 @@ function ActivityInner() {
         <Intro>Every payment recorded this year, newest first: M-Pesa prompts, payments entered by hand, statement imports and reversals. Tap one to open its unit.</Intro>
       </div>
 
+      <div className="seg mb-16" role="group" aria-label="Show"><button aria-pressed={view === "money"} onClick={() => setView("money")}>Payments</button><button aria-pressed={view === "changes"} onClick={() => setView("changes")}>Who changed what</button></div>
+      {view === "changes" && <Changes />}
+      {view === "money" && <>
       <div className="toolbar">
         <div className="seg" role="group" aria-label="Kind of payment">
           {FILTERS.map((f) => <button key={f.id} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
@@ -128,6 +133,7 @@ function ActivityInner() {
           )}
         </div>
       )}
+      </>}
     </main>
   );
 }

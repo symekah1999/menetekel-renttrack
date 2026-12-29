@@ -89,6 +89,18 @@ export default function LoginPage() {
     }
   }
 
+  const [hasKeys, setHasKeys] = useState(false);
+  useEffect(() => { setHasKeys(typeof PublicKeyCredential !== "undefined"); }, []);
+  async function withPasskey() {
+    setBusy(true); setMsg(null);
+    try {
+      const { error } = await getSupabase()!.auth.signInWithPasskey();
+      if (error) throw error;
+      router.replace("/dashboard");
+    } catch { setMsg({ ok: false, text: "That did not sign you in. Use your password, then add this phone under Settings, Fingerprint sign-in." }); }
+    finally { setBusy(false); }
+  }
+
   const titles: Record<Mode, [string, string]> = {
     signin: ["Welcome back", "Sign in to manage rent, payments and reports for Menetekel Apartments."],
     signup: ["Create your account", "Sign up with your email. The owner approves new members before records open."],
@@ -175,6 +187,9 @@ export default function LoginPage() {
             <button className="btn btn-primary auth-submit" disabled={busy} type="submit" aria-busy={busy}>
               {busy ? <><span className="spinner" aria-hidden /> Please wait…</> : <>{submitLabel} <IconArrowRight /></>}
             </button>
+            {mode === "signin" && hasKeys && (
+              <button className="btn btn-line" type="button" disabled={busy} onClick={withPasskey}><IconLock /> Fingerprint or face</button>
+            )}
           </form>
 
           {mode !== "recovery" && (

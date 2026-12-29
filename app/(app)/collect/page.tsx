@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FLOORS, MONTHS, PROPERTY, unitsForFloor } from "@/lib/config";
 import { Entry, saveMonth, blankMonth, getActiveYear, monthDue, stepMonth, switchYear } from "@/lib/store";
 import { loadCumulative, earlierBalance } from "@/lib/cumulative";
+import { isManager, useRole } from "@/lib/roles";
 import { isBeforeDue } from "@/lib/due";
 import { useMonth } from "@/lib/useMonth";
 import { unitState, STATUS_LABEL } from "@/lib/status";
@@ -76,6 +77,7 @@ function CollectInner() {
     mv.reload();
   }
 
+  const manager = isManager(useRole());
   const beforeDue = mv.loaded && isBeforeDue(mv.year, month, PROPERTY.dueDay);
   const states = useMemo(
     () => mv.eff.map((e) => ({ e, s: unitState(e, mv.billed, beforeDue) })),
@@ -243,7 +245,7 @@ function CollectInner() {
             Opening a month sets up every unit with its rent and carries over tenant names and phone numbers.
             Nothing owed from earlier months is added to it; that is tracked on the Cumulative page.
           </p>
-          <button className="btn btn-primary" onClick={startMonth}>Open {MONTHS[month]}</button>
+          {manager ? <button className="btn btn-primary" onClick={startMonth}>Open {MONTHS[month]}</button> : <p className="strong">Ask the manager to open it.</p>}
         </div>
       ) : (
         <>
@@ -278,15 +280,15 @@ function CollectInner() {
                     <tr key={e.unit} className={`${e.vacant ? "is-vacant" : ""} ${hot.has(`${e.floor}|${e.unit}`) ? "just-paid" : ""}`}>
                       <td><span className="pill pill-brand">{e.unit}</span></td>
                       <td style={{ minWidth: 170 }}>
-                        <input className="cell-input" aria-label={`${e.unit} tenant`} value={e.tenant} placeholder="Tenant name" disabled={e.vacant}
+                        <input className="cell-input" aria-label={`${e.unit} tenant`} value={e.tenant} placeholder="Tenant name" disabled={e.vacant || !manager}
                           onChange={(ev) => patch(i, { tenant: ev.target.value })} />
                       </td>
                       <td style={{ minWidth: 150 }}>
-                        <input className="cell-input" aria-label={`${e.unit} phone`} inputMode="tel" value={e.phone} placeholder="07XX XXX XXX" disabled={e.vacant}
+                        <input className="cell-input" aria-label={`${e.unit} phone`} inputMode="tel" value={e.phone} placeholder="07XX XXX XXX" disabled={e.vacant || !manager}
                           onChange={(ev) => patch(i, { phone: ev.target.value })} />
                       </td>
                       <td style={{ minWidth: 100 }}>
-                        <input className="cell-input right" aria-label={`${e.unit} monthly rent`} inputMode="numeric" value={e.rent || ""} placeholder="0" disabled={e.vacant}
+                        <input className="cell-input right" aria-label={`${e.unit} monthly rent`} inputMode="numeric" value={e.rent || ""} placeholder="0" disabled={e.vacant || !manager}
                           onChange={(ev) => patch(i, { rent: Number(ev.target.value.replace(/\D/g, "")) || 0 })} />
                       </td>
                       <td style={{ minWidth: 96 }}>
@@ -340,7 +342,7 @@ function CollectInner() {
             <div><dt>Units clear</dt><dd>{floorTotals.clear}/{total}</dd></div>
           </dl>
 
-          <section className="card mt-24" aria-labelledby="imp">
+          {manager && <section className="card mt-24" aria-labelledby="imp">
             <h2 className="h2 mb-8" id="imp">Import an M-Pesa statement</h2>
             <p className="muted mb-16">
               Upload the CSV from your M-Pesa statement. Incoming payments are matched to units by tenant name,
@@ -388,13 +390,13 @@ function CollectInner() {
                 </div>
               </>
             )}
-          </section>
+          </section>}
         </>
       )}
 
       <div className="row gap-8 mt-24" style={{ justifyContent: "flex-end" }}>
         <Link href="/dashboard" className="btn btn-line">Back to the dashboard</Link>
-        <Link href="/reports" className="btn btn-primary">See the report</Link>
+        {manager && <Link href="/reports" className="btn btn-primary">See the report</Link>}
       </div>
 
       {open && openState && (
@@ -405,7 +407,7 @@ function CollectInner() {
           state={openState.s}
           payments={mv.payments.filter((p) => p.month === month && p.floor === open.floor && p.unit === open.unit).sort((a, b) => a.createdAt.localeCompare(b.createdAt))}
           allPayments={mv.payments}
-          stk={stk} cloud={cloud} autoPrompt={open.prompt}
+          manager={manager} stk={stk} cloud={cloud} autoPrompt={open.prompt}
           onClose={() => setOpen(null)}
           onPatch={(p) => patch(idx(open.floor, open.unit), p)}
           onPrompt={(amt) => requestPayment(openState.e, amt)}

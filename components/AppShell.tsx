@@ -5,10 +5,11 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getSupabase, cloudConfigured } from "@/lib/supabase";
-import { IconBuilding, IconCoins, IconChart, IconGear, IconLayers, IconGrid, IconUsers, IconChevron, IconSearch, IconActivity, IconMore, IconTelescope } from "./Icons";
+import { IconBuilding, IconCoins, IconChart, IconGear, IconLayers, IconGrid, IconUsers, IconChevron, IconSearch, IconActivity, IconMore, IconTelescope, IconDrop, IconWrench, IconSparkle } from "./Icons";
 
 // Loaded only when first opened, so it costs nothing on page load.
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
+import { isManager, mayOpen, useRole } from "@/lib/roles";
 import SyncStatus from "./SyncStatus";
 import YearNotice from "./YearNotice";
 
@@ -16,7 +17,10 @@ const LINKS = [
   { href: "/dashboard", label: "Dashboard", Icon: IconGrid, hint: "The building this month" },
   { href: "/tenants", label: "Tenants", Icon: IconUsers, hint: "Profiles, unit by unit" },
   { href: "/collect", label: "Collect rent", Icon: IconCoins, hint: "Payments, unit by unit" },
-  { href: "/activity", label: "Activity", Icon: IconActivity, hint: "Every payment as it lands" },
+  { href: "/water", label: "Water", Icon: IconDrop, hint: "Meter readings and charges" },
+  { href: "/repairs", label: "Repairs", Icon: IconWrench, hint: "What needs fixing" },
+  { href: "/ask", label: "Ask", Icon: IconSparkle, hint: "Questions in your own words" },
+  { href: "/activity", label: "Activity", Icon: IconActivity, hint: "Payments and changes" },
   { href: "/cumulative", label: "Cumulative", Icon: IconLayers, hint: "Running totals for the year" },
   { href: "/outlook", label: "Outlook", Icon: IconTelescope, hint: "Forecast, checks and what-ifs" },
   { href: "/reports", label: "Reports", Icon: IconChart, hint: "Monthly reports and downloads" },
@@ -25,6 +29,7 @@ const LINKS = [
 
 /** Phones get four places and a More button, with Collect in the middle where the thumb is. */
 const PHONE = ["/dashboard", "/tenants", "/collect", "/reports"];
+const PHONE_CARETAKER = ["/dashboard", "/water", "/collect", "/repairs"];
 
 /**
  * The signed-in app: a side panel on wide screens, a top strip and a tab bar
@@ -54,6 +59,9 @@ function useIndicator(path: string, deps: unknown[]) {
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const role = useRole();
+  const links = LINKS.filter((l) => mayOpen(role, l.href));
+  const phone = isManager(role) ? PHONE : PHONE_CARETAKER;
   const [more, setMore] = useState(false);
   useEffect(() => {
     if (!more) return;
@@ -97,8 +105,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const current = (href: string) => path === href || path.startsWith(href + "/");
-  const side = useIndicator(path, [rail]);
-  const tabs = useIndicator(path, []);
+  const side = useIndicator(path, [rail, role]);
+  const tabs = useIndicator(path, [role]);
 
   async function signOut() {
     await getSupabase()?.auth.signOut();
@@ -122,7 +130,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav className="side-nav" aria-label="Main" ref={side.box as React.RefObject<HTMLElement>}>
           <span className="nav-pill" aria-hidden style={side.style} />
-          {LINKS.map(({ href, label, Icon, hint }) => (
+          {links.map(({ href, label, Icon, hint }) => (
             <Link key={href} href={href} className="side-link" title={label} aria-label={label} aria-current={current(href) ? "page" : undefined}>
               <Icon />
               <span>
@@ -173,14 +181,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <nav className="tabbar" aria-label="Main" ref={tabs.box as React.RefObject<HTMLElement>}>
         <span className="tab-pill" aria-hidden style={tabs.style} />
-        {LINKS.filter((l) => PHONE.includes(l.href)).sort((a, b) => PHONE.indexOf(a.href) - PHONE.indexOf(b.href)).map(({ href, label, Icon }) => (
+        {links.filter((l) => phone.includes(l.href)).sort((a, b) => phone.indexOf(a.href) - phone.indexOf(b.href)).map(({ href, label, Icon }) => (
           <Link key={href} href={href} className={`tab ${href === "/collect" ? "tab-main" : ""}`} aria-current={current(href) ? "page" : undefined}>
             {href === "/collect" ? <span className="tab-disc"><Icon /></span> : <Icon />}
             {label.split(" ")[0]}
           </Link>
         ))}
         <button type="button" className="tab" aria-expanded={more} aria-haspopup="dialog" onClick={() => setMore(true)}
-          aria-current={LINKS.some((l) => !PHONE.includes(l.href) && current(l.href)) ? "page" : undefined}>
+          aria-current={links.some((l) => !phone.includes(l.href) && current(l.href)) ? "page" : undefined}>
           <IconMore />More
         </button>
       </nav>
@@ -189,7 +197,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <>
           <div className="backdrop" onClick={() => setMore(false)} />
           <div className="sheet more-sheet" role="dialog" aria-modal="true" aria-label="More pages">
-            {LINKS.filter((l) => !PHONE.includes(l.href)).map(({ href, label, Icon, hint }, i) => (
+            {links.filter((l) => !phone.includes(l.href)).map(({ href, label, Icon, hint }, i) => (
               <Link key={href} href={href} className="more-link" autoFocus={i === 0} aria-current={current(href) ? "page" : undefined} onClick={() => setMore(false)}>
                 <Icon /><span><b>{label}</b><span className="muted small">{hint}</span></span>
               </Link>

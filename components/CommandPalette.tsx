@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { FLOORS, unitsForFloor } from "@/lib/config";
 import { getActiveYear } from "@/lib/store";
 import { tenantsAsOf, unitId } from "@/lib/tenants";
+import { isManager, mayOpen, useRole } from "@/lib/roles";
 import { PaletteItem, rankItems } from "@/lib/search";
-import { IconActivity, IconChart, IconCoins, IconGear, IconGrid, IconLayers, IconSearch, IconSparkle, IconUsers, IconBuilding, IconTelescope } from "./Icons";
+import { IconActivity, IconChart, IconCoins, IconGear, IconGrid, IconLayers, IconSearch, IconSparkle, IconUsers, IconBuilding, IconTelescope, IconDrop, IconWrench } from "./Icons";
 
 const PAGES: PaletteItem[] = [
   { id: "p-dashboard", kind: "page", title: "Dashboard", hint: "The building this month", href: "/dashboard", keywords: "home building" },
@@ -14,6 +15,9 @@ const PAGES: PaletteItem[] = [
   { id: "p-collect", kind: "page", title: "Collect rent", hint: "Payments, unit by unit", href: "/collect", keywords: "pay mpesa" },
   { id: "p-activity", kind: "page", title: "Activity", hint: "Every payment as it lands", href: "/activity", keywords: "feed history payments" },
   { id: "p-cumulative", kind: "page", title: "Cumulative", hint: "Running totals for the year", href: "/cumulative", keywords: "arrears outstanding year" },
+  { id: "p-water", kind: "page", title: "Water", hint: "Meter readings and charges", href: "/water", keywords: "meter reading" },
+  { id: "p-repairs", kind: "page", title: "Repairs", hint: "What needs fixing", href: "/repairs", keywords: "maintenance broken leak" },
+  { id: "p-ask", kind: "page", title: "Ask Menetekel", hint: "Questions in your own words", href: "/ask", keywords: "ai help question" },
   { id: "p-outlook", kind: "page", title: "Outlook", hint: "Forecast, checks and what-ifs", href: "/outlook", keywords: "predict late simulator raise rent leak" },
   { id: "p-reports", kind: "page", title: "Reports", hint: "Monthly reports and downloads", href: "/reports", keywords: "pdf excel download" },
   { id: "p-settings", kind: "page", title: "Settings", hint: "Team, backup and rents", href: "/settings", keywords: "account sign out theme" },
@@ -21,6 +25,7 @@ const PAGES: PaletteItem[] = [
 
 const ACTIONS: PaletteItem[] = [
   { id: "a-review", kind: "action", title: "Month in review", hint: "This month's recap and shareable picture", href: "/dashboard?review=1", keywords: "recap summary share whatsapp" },
+  { id: "a-repair", kind: "action", title: "Report a repair", hint: "Repairs", href: "/repairs?new=1", keywords: "maintenance broken" },
   { id: "a-year", kind: "action", title: "Year in review", hint: "The year as a short film, with a picture to share", href: "/cumulative?review=1", keywords: "recap film annual summary" },
   { id: "a-lapse", kind: "action", title: "Watch the year", hint: "Timelapse of every month", href: "/cumulative#lapse-h", keywords: "timelapse" },
   { id: "a-rents", kind: "action", title: "Change a rent", hint: "Settings, Rents", href: "/settings", keywords: "price rent edit" },
@@ -30,7 +35,7 @@ const ACTIONS: PaletteItem[] = [
 
 const ICON = {
   "/dashboard": IconGrid, "/tenants": IconUsers, "/collect": IconCoins, "/activity": IconActivity,
-  "/cumulative": IconLayers, "/reports": IconChart, "/outlook": IconTelescope, "/settings": IconGear,
+  "/cumulative": IconLayers, "/reports": IconChart, "/outlook": IconTelescope, "/water": IconDrop, "/repairs": IconWrench, "/ask": IconSparkle, "/settings": IconGear,
 } as Record<string, typeof IconGrid>;
 
 /** Search anything: pages, actions, every unit and its tenant. Arrow keys to move, Enter to open. */
@@ -39,6 +44,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   const input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  const role = useRole();
 
   const units = useMemo<PaletteItem[]>(() => {
     if (!open) return [];
@@ -59,7 +65,12 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     return out;
   }, [open]);
 
-  const results = useMemo(() => rankItems([...PAGES, ...ACTIONS, ...units], q, 10), [q, units]);
+  const results = useMemo(() => {
+    const found = rankItems([...PAGES, ...ACTIONS, ...units].filter((i) => mayOpen(role, i.href.split(/[?#]/)[0])), q, 10);
+    // Anything longer than a name is probably a question.
+    if (isManager(role) && q.trim().split(/\s+/).length > 1) found.push({ id: "ask", kind: "action", title: `Ask: ${q.trim()}`, hint: "Ask Menetekel", href: `/ask?q=${encodeURIComponent(q.trim())}` });
+    return found;
+  }, [q, units, role]);
 
   useEffect(() => {
     if (!open) return;

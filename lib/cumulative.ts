@@ -180,3 +180,16 @@ export function earlierBalance(cum: Cumulative, floor: number, unit: string, mon
   if (!u) return 0;
   return u.cells.filter((c) => c.opened && c.month < month).reduce((s, c) => s + c.balance, u.broughtForward);
 }
+
+/** Rent and water this tenant owes up to and including `month`, counting only the months they lived here. */
+export function owedByTenant(year: number, month: number, floor: number, unit: string, tenant: string): number {
+  const name = tenant.trim().toLowerCase();
+  let sum = 0;
+  for (let m = month; m >= 0; m--) {
+    if (!hasMonthData(m, year)) continue;
+    const e = loadMonthEffective(m, year).find((r) => r.floor === floor && r.unit === unit);
+    if (!e || e.vacant || e.tenant.trim().toLowerCase() !== name) return sum;
+    sum += unitState(e, true).balance;
+  }
+  return sum + sameTenantBalance(year, floor, unit, tenant);
+}

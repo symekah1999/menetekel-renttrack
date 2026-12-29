@@ -25,9 +25,11 @@ const SOURCE_LABEL: Record<Payment["source"], string> = {
 };
 
 export default function UnitPanel({
-  year, month, entry, earlier, state, payments, allPayments, stk, cloud, autoPrompt,
+  manager = true, year, month, entry, earlier, state, payments, allPayments, stk, cloud, autoPrompt,
   onClose, onPatch, onPrompt,
 }: {
+  /** A caretaker can add payments and water, and nothing else. */
+  manager?: boolean;
   year: number;
   month: number;
   entry: EffEntry;
@@ -220,7 +222,7 @@ export default function UnitPanel({
                     <div className="amt" style={{ color: p.amount < 0 ? "var(--owe)" : undefined }}>
                       {p.amount < 0 ? "−" : ""}{Math.abs(p.amount).toLocaleString()}
                     </div>
-                    {canReverse(p, payments) && (
+                    {manager && canReverse(p, payments) && (
                       <button className="btn btn-sm btn-line" style={{ gridColumn: "1 / -1", justifySelf: "start", marginTop: 6 }} onClick={() => reverse(p)}>
                         <IconUndo /> Reverse
                       </button>
@@ -228,7 +230,7 @@ export default function UnitPanel({
                   </div>
                 );
               })}
-              {entry.manualPaid !== 0 && (
+              {manager && entry.manualPaid !== 0 && (
                 <div className="pay-row">
                   <div>
                     <div className="strong small">Entered before the ledger</div>
@@ -248,25 +250,25 @@ export default function UnitPanel({
           <h3 className="h3 mb-12" id="tools-h">Tenant and tools</h3>
           <div className="stack gap-12">
             <label className="field"><span>Tenant name</span>
-              <input className="input" value={entry.tenant} disabled={entry.vacant} onChange={(e) => onPatch({ tenant: e.target.value })} /></label>
-            <p className="faint tiny" style={{ marginTop: -4 }}>
+              <input className="input" value={entry.tenant} disabled={entry.vacant || !manager} onChange={(e) => onPatch({ tenant: e.target.value })} /></label>
+            {manager && <p className="faint tiny" style={{ marginTop: -4 }}>
               Edited here changes this month only. For a new tenant, or details that should carry forward, use{" "}
               <Link href={`/tenants?month=${month}&floor=${entry.floor}&unit=${encodeURIComponent(entry.unit)}`} style={{ textDecoration: "underline" }}>Tenants</Link>.
-            </p>
+            </p>}
             <div className="row gap-8 wrap">
               <label className="field grow" style={{ minWidth: 150 }}><span>Phone</span>
-                <input className="input" inputMode="tel" placeholder="07XX XXX XXX" value={entry.phone} disabled={entry.vacant}
+                <input className="input" inputMode="tel" placeholder="07XX XXX XXX" value={entry.phone} disabled={entry.vacant || !manager}
                   onChange={(e) => onPatch({ phone: e.target.value })} /></label>
               <label className="field" style={{ width: 120 }}><span>Rent</span>
-                <input className="input" inputMode="numeric" value={entry.rent || ""} disabled={entry.vacant}
+                <input className="input" inputMode="numeric" value={entry.rent || ""} disabled={entry.vacant || !manager}
                   onChange={(e) => onPatch({ rent: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></label>
               <label className="field" style={{ width: 130 }}><span>Water and other</span>
                 <input className="input" inputMode="numeric" value={entry.water || ""} disabled={entry.vacant}
                   onChange={(e) => onPatch({ water: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></label>
             </div>
-            <p className="faint tiny">Rent edited here changes this month only. To change it from a month onward, use Settings.</p>
+            {manager && <p className="faint tiny">Rent edited here changes this month only. To change it from a month onward, use Settings.</p>}
             <label className="row gap-8" style={{ cursor: "pointer" }}>
-              <input type="checkbox" checked={entry.vacant} style={{ width: 20, height: 20, accentColor: "var(--brand)" }}
+              <input type="checkbox" checked={entry.vacant} disabled={!manager} style={{ width: 20, height: 20, accentColor: "var(--brand)" }}
                 onChange={(e) => onPatch({ vacant: e.target.checked })} />
               <span>This unit is vacant this month</span>
             </label>
