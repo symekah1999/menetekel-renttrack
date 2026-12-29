@@ -19,8 +19,8 @@ export default function Amt({ n, className }: { n: number; className?: string })
       onClick={() => setFull((f) => !f)}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFull((f) => !f); } }}
     >
-      <span className="amt-f">{neg ? "−" : ""}KSh {abs.toLocaleString()}</span>
-      <span className="amt-s" aria-hidden>{neg ? "−" : ""}KSh {compact(abs)}</span>
+      <span className="amt-f">{neg ? "−" : ""}<small className="cur">KSh</small> {abs.toLocaleString()}</span>
+      <span className="amt-s" aria-hidden>{neg ? "−" : ""}<small className="cur">KSh</small> {compact(abs)}</span>
     </span>
   );
 }

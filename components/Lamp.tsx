@@ -16,7 +16,7 @@ export default function Lamp() {
       raf = requestAnimationFrame(() => {
         raf = 0;
         if (document.documentElement.hasAttribute("data-calm")) return;
-        const el = (e.target as Element | null)?.closest?.<HTMLElement>(".hero-card, .tcard, .film-card, .auth-submit");
+        const el = (e.target as Element | null)?.closest?.<HTMLElement>(".hero-card, .kpi, .balance, .tcard, .sumbar, .side-card, .film-card, .auth-submit");
         if (!el) return;
         const b = el.getBoundingClientRect();
         el.style.setProperty("--lx", `${Math.round(e.clientX - b.left)}px`);

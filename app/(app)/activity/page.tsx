@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
+import MethodCard from "@/components/MethodCard";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MONTHS } from "@/lib/config";
@@ -95,7 +97,7 @@ function ActivityInner() {
       </dl>
 
       {days.length === 0 ? (
-        <div className="card empty-state">
+        <div className="card empty-state"><EmptyArt kind={payments.length === 0 ? "ledger" : "search"} />
           <h2 className="h2 mb-8">{payments.length === 0 ? "No payments recorded yet" : "Nothing matches"}</h2>
           <p className="muted">
             {payments.length === 0
@@ -118,7 +120,7 @@ function ActivityInner() {
                     <li key={p.id}>
                       <Link className={`feed-row ${reversed ? "is-reversed" : ""} src-${p.source}`}
                         href={`/collect?month=${p.month}&floor=${p.floor}&unit=${encodeURIComponent(p.unit)}`}>
-                        <span className="feed-ic" aria-hidden><S.Icon /></span>
+                        <MethodCard source={p.source} />
                         <span className="feed-main">
                           <span className="feed-title">{tenant || `Floor ${p.floor}, ${p.unit}`}</span>
                           <span className="feed-meta">

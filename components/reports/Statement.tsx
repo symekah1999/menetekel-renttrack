@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
 import { useState } from "react";
 import Link from "next/link";
 import { MONTHS } from "@/lib/config";
@@ -41,13 +42,13 @@ export default function Statement({ d, month, setMonth }: { d: ReportData; month
       </div>
 
       {!f.opened ? (
-        <div className="card empty-state"><p className="muted">{MONTHS[month]} has not been opened. Open it from <Link className="inline-link" href={`/collect?month=${month}`}>Collect rent</Link>.</p></div>
+        <div className="card empty-state"><EmptyArt kind="month" /><p className="muted">{MONTHS[month]} has not been opened. Open it from <Link className="inline-link" href={`/collect?month=${month}`}>Collect rent</Link>.</p></div>
       ) : (
         <>
           <dl className="kpis rkpis stagger">
-            <div className="kpi"><dt>Charged</dt><dd>KSh {f.charged.toLocaleString()}</dd></div>
-            <div className="kpi"><dt>Collected</dt><dd className="ok">KSh {f.collected.toLocaleString()}</dd></div>
-            <div className="kpi"><dt>Still owed</dt><dd className={f.outstanding > 0 ? "owe" : "ok"}>KSh {f.outstanding.toLocaleString()}</dd></div>
+            <div className="kpi"><dt>Charged</dt><dd><small className="cur">KSh</small> {f.charged.toLocaleString()}</dd></div>
+            <div className="kpi"><dt>Collected</dt><dd className="ok"><small className="cur">KSh</small> {f.collected.toLocaleString()}</dd></div>
+            <div className="kpi"><dt>Still owed</dt><dd className={f.outstanding > 0 ? "owe" : "ok"}><small className="cur">KSh</small> {f.outstanding.toLocaleString()}</dd></div>
             <div className="kpi"><dt>Paid in full</dt><dd className="ok">{f.clear}</dd></div>
             <div className="kpi"><dt>Part-paid / owing</dt><dd className={f.part + f.owing ? "owe" : ""}>{f.part} / {f.owing}</dd></div>
             <div className="kpi"><dt>Vacant</dt><dd>{f.vacant}</dd></div>

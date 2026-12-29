@@ -6,6 +6,8 @@ import "./globals.css";
 import "./material.css";
 // Money and property: receipt paper, door plates, status lamps, lit charts. Sits on top of material.css.
 import "./strongroom.css";
+// Fine surface work: card stock, foil, ink, the light under the cursor, controls. The last layer.
+import "./craft.css";
 import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = {

@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FLOORS, unitsForFloor } from "@/lib/config";
 import { SYNC_EVENT } from "@/lib/cloud";
@@ -119,7 +120,7 @@ function RepairsInner() {
       {repairsTable.missing() && <NeedsSetup />}
       {adding && <Report onDone={() => setAdding(false)} />}
       <div className="seg mb-16" role="group" aria-label="Show"><button aria-pressed={!done} onClick={() => setDone(false)}>To do ({open.length})</button><button aria-pressed={done} onClick={() => setDone(true)}>Fixed ({fixed.length})</button></div>
-      {(done ? fixed : open).length === 0 ? <div className="card empty-state"><p className="muted">{done ? "Nothing has been marked as fixed yet." : "Nothing needs fixing."}</p></div>
+      {(done ? fixed : open).length === 0 ? <div className="card empty-state"><EmptyArt kind="tools" /><p className="muted">{done ? "Nothing has been marked as fixed yet." : "Nothing needs fixing."}</p></div>
         : <ul className="stack gap-8" style={{ listStyle: "none" }}>{(done ? fixed : open).map((r) => <Card key={r.id} r={r} manager={isManager(role)} />)}</ul>}
     </main>
   );

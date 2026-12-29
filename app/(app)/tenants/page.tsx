@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
+import UnitPortrait from "@/components/UnitPortrait";
 import { useEffect, useMemo, useState } from "react";
 import { FLOORS, MONTHS, unitsForFloor } from "@/lib/config";
 import { blankMonth, getActiveYear, saveMonth } from "@/lib/store";
@@ -144,7 +146,7 @@ function TenantsInner() {
       </div>
 
       {shown.length === 0 ? (
-        <div className="card"><p className="muted">No units match. Clear the search or the filters.</p></div>
+        <div className="card empty-state"><EmptyArt kind="search" /><p className="muted">No units match. Clear the search or the filters.</p></div>
       ) : (
         <div className="tgrid" ref={grid}>
           {shown.map((c) => {
@@ -154,7 +156,7 @@ function TenantsInner() {
                 onClick={() => setOpen({ floor: c.floor, unit: c.unit })}
                 aria-label={`Floor ${c.floor}, ${c.unit}: ${c.d.vacant ? "vacant" : c.d.tenant || "no tenant recorded"}. Edit details`}>
                 <div className="tcard-top">
-                  <span className="avatar" aria-hidden>{c.d.vacant ? "–" : initials(c.d.tenant)}</span>
+                  {c.d.vacant ? <UnitPortrait floor={c.floor} unit={c.unit} status="vacant" size={50} /> : <span className="avatar" aria-hidden>{initials(c.d.tenant)}</span>}
                   <div className="grow">
                     <div className="faint tiny" style={{ fontWeight: 700 }}>Floor {c.floor} · {c.unit}</div>
                     <div className="nm">{c.d.vacant ? "Vacant" : c.d.tenant || <span className="faint">No name yet</span>}</div>

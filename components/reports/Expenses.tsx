@@ -62,10 +62,10 @@ export default function Expenses({ d, month, setMonth }: { d: ReportData; month:
       )}
 
       <dl className="kpis rkpis stagger">
-        <div className="kpi"><dt>Spent in {MONTHS[month]}</dt><dd>KSh {monthTot.total.toLocaleString()}</dd></div>
-        <div className="kpi"><dt>Collected in {MONTHS[month]}</dt><dd className="ok">KSh {collected.toLocaleString()}</dd></div>
-        <div className="kpi"><dt>Net for {MONTHS[month]}</dt><dd className={collected - monthTot.total < 0 ? "owe" : ""}>KSh {(collected - monthTot.total).toLocaleString()}</dd></div>
-        <div className="kpi"><dt>Net, year to {MONTHS[month].slice(0, 3)}</dt><dd>KSh {(ytdCollected - ytdSpent).toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Spent in {MONTHS[month]}</dt><dd><small className="cur">KSh</small> {monthTot.total.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Collected in {MONTHS[month]}</dt><dd className="ok"><small className="cur">KSh</small> {collected.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Net for {MONTHS[month]}</dt><dd className={collected - monthTot.total < 0 ? "owe" : ""}><small className="cur">KSh</small> {(collected - monthTot.total).toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Net, year to {MONTHS[month].slice(0, 3)}</dt><dd><small className="cur">KSh</small> {(ytdCollected - ytdSpent).toLocaleString()}</dd></div>
       </dl>
 
       <div className="rgrid-2 mb-16">

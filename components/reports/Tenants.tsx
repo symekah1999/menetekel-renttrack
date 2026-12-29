@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
 import { useMemo, useState } from "react";
 import { FLOORS, MONTHS, unitsForFloor } from "@/lib/config";
 import { ReportData } from "./data";
@@ -59,7 +60,7 @@ export default function Tenants({ d }: { d: ReportData }) {
       </div>
       <p className="muted small mb-16">A statement follows the person, from the month they arrived to the month they left, with the deposit held and anything still owed from the year before. Useful when a tenant moves out.</p>
       {shown.length === 0 ? (
-        <div className="card empty-state"><p className="muted">No tenants recorded yet. Add them on the Tenants page.</p></div>
+        <div className="card empty-state"><EmptyArt kind="ledger" /><p className="muted">No tenants recorded yet. Add them on the Tenants page.</p></div>
       ) : (
         <div className="tbl-wrap tall">
           <table className="data" style={{ minWidth: 720 }}>

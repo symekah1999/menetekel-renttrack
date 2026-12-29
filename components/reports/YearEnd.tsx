@@ -77,10 +77,10 @@ export default function YearEnd({ d, month }: { d: ReportData; month: number }) 
     <>
       <dl className="kpis rkpis stagger">
         <div className="kpi"><dt>Months recorded</dt><dd>{opened.length} of 12</dd></div>
-        <div className="kpi"><dt>Charged</dt><dd>KSh {charged.toLocaleString()}</dd></div>
-        <div className="kpi"><dt>Collected</dt><dd className="ok">KSh {collected.toLocaleString()}</dd></div>
-        <div className="kpi"><dt>Expenses</dt><dd>KSh {spent.toLocaleString()}</dd></div>
-        <div className="kpi"><dt>Net</dt><dd>KSh {(collected - spent).toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Charged</dt><dd><small className="cur">KSh</small> {charged.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Collected</dt><dd className="ok"><small className="cur">KSh</small> {collected.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Expenses</dt><dd><small className="cur">KSh</small> {spent.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Net</dt><dd><small className="cur">KSh</small> {(collected - spent).toLocaleString()}</dd></div>
       </dl>
 
       <section className="card mb-16" aria-labelledby="ye-h">

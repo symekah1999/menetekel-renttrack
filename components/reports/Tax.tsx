@@ -58,9 +58,9 @@ export default function Tax({ d }: { d: ReportData }) {
       </p>
 
       <dl className="kpis rkpis stagger">
-        <div className="kpi"><dt>Received this year</dt><dd>KSh {s.total.toLocaleString()}</dd></div>
-        <div className="kpi"><dt>Tax at {rate}%</dt><dd>KSh {s.totalTax.toLocaleString()}</dd></div>
-        <div className="kpi"><dt>A full year at this pace</dt><dd>KSh {s.annualised.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Received this year</dt><dd><small className="cur">KSh</small> {s.total.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Tax at {rate}%</dt><dd><small className="cur">KSh</small> {s.totalTax.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>A full year at this pace</dt><dd><small className="cur">KSh</small> {s.annualised.toLocaleString()}</dd></div>
         <div className="kpi"><dt>Regime</dt><dd className={s.regime === "mri" ? "ok" : ""}>{s.regime === "mri" ? "Inside MRI band" : s.regime === "below" ? "Below the band" : s.regime === "above" ? "Above the band" : "—"}</dd></div>
       </dl>
       {s.regime === "below" && <p className="small muted mb-16">At this pace the building would receive less than KSh {MRI_MIN_YEAR.toLocaleString()} a year, which is outside the monthly regime. Rent is then declared in the annual return.</p>}

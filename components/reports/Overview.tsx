@@ -1,5 +1,7 @@
 "use client";
 
+import Ksh from "@/components/Ksh";
+import EmptyArt from "@/components/EmptyArt";
 import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { FLOORS, MONTHS, PROPERTY } from "@/lib/config";
@@ -146,16 +148,16 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
 
       <h2 className="h2 mb-12">{label}</h2>
       {!now.opened ? (
-        <div className="card empty-state"><p className="muted">No month in this period has been opened yet. Open one from <Link className="inline-link" href="/collect">Collect rent</Link>.</p></div>
+        <div className="card empty-state"><EmptyArt kind="month" /><p className="muted">No month in this period has been opened yet. Open one from <Link className="inline-link" href="/collect">Collect rent</Link>.</p></div>
       ) : (
         <>
           <dl className="kpis rkpis stagger">
-            <div className="kpi"><dt>Collected</dt><dd className="ok">{ksh(now.collected)}</dd><Delta now={now.collected} before={before?.collected ?? null} /></div>
+            <div className="kpi"><dt>Collected</dt><dd className="ok"><Ksh n={now.collected} /></dd><Delta now={now.collected} before={before?.collected ?? null} /></div>
             <div className="kpi"><dt>Collection rate</dt><dd>{now.rate}%</dd><Delta now={now.rate} before={before?.rate ?? null} money={false} /></div>
-            <div className="kpi"><dt>Still owed</dt><dd className={now.outstanding > 0 ? "owe" : "ok"}>{ksh(now.outstanding)}</dd><Delta now={now.outstanding} before={before?.outstanding ?? null} good="down" /></div>
+            <div className="kpi"><dt>Still owed</dt><dd className={now.outstanding > 0 ? "owe" : "ok"}><Ksh n={now.outstanding} /></dd><Delta now={now.outstanding} before={before?.outstanding ?? null} good="down" /></div>
             <div className="kpi"><dt>Occupancy</dt><dd>{now.occupancy}%</dd><Delta now={now.occupancy} before={before?.occupancy ?? null} money={false} /></div>
-            <div className="kpi"><dt>Lost to vacancies</dt><dd className={now.vacancyLoss > 0 ? "owe" : ""}>{ksh(now.vacancyLoss)}</dd><Delta now={now.vacancyLoss} before={before?.vacancyLoss ?? null} good="down" /></div>
-            <div className="kpi"><dt>Net after expenses</dt><dd>{ksh(now.collected - spent.total)}</dd><Delta now={now.collected - spent.total} before={before && spentBefore !== null ? before.collected - spentBefore : null} /></div>
+            <div className="kpi"><dt>Lost to vacancies</dt><dd className={now.vacancyLoss > 0 ? "owe" : ""}><Ksh n={now.vacancyLoss} /></dd><Delta now={now.vacancyLoss} before={before?.vacancyLoss ?? null} good="down" /></div>
+            <div className="kpi"><dt>Net after expenses</dt><dd><Ksh n={now.collected - spent.total} /></dd><Delta now={now.collected - spent.total} before={before && spentBefore !== null ? before.collected - spentBefore : null} /></div>
           </dl>
           {before === null && <p className="faint small mb-16">There is no earlier period of the same length in {d.year} to compare with.</p>}
 
@@ -196,11 +198,11 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
                 {(["stk", "c2b", "manual", "csv", "earlier"] as const).map((k) => now.channels[k] > 0 && <i key={k} className={`c-${k}`} style={{ flex: now.channels[k] }} />)}
               </div>
               <ul className="ch-list">
-                <li><i className="c-stk" />M-Pesa prompt<b>{ksh(now.channels.stk)}</b></li>
-                {now.channels.c2b > 0 && <li><i className="c-c2b" />Paybill<b>{ksh(now.channels.c2b)}</b></li>}
-                <li><i className="c-manual" />Entered by hand<b>{ksh(now.channels.manual)}</b></li>
-                <li><i className="c-csv" />Statement import<b>{ksh(now.channels.csv)}</b></li>
-                {now.channels.earlier > 0 && <li><i className="c-earlier" />Before the ledger<b>{ksh(now.channels.earlier)}</b></li>}
+                <li><i className="c-stk" />M-Pesa prompt<b><Ksh n={now.channels.stk} /></b></li>
+                {now.channels.c2b > 0 && <li><i className="c-c2b" />Paybill<b><Ksh n={now.channels.c2b} /></b></li>}
+                <li><i className="c-manual" />Entered by hand<b><Ksh n={now.channels.manual} /></b></li>
+                <li><i className="c-csv" />Statement import<b><Ksh n={now.channels.csv} /></b></li>
+                {now.channels.earlier > 0 && <li><i className="c-earlier" />Before the ledger<b><Ksh n={now.channels.earlier} /></b></li>}
               </ul>
               <p className="small muted mt-8">{chTotal > 0 ? `${Math.round((now.channels.stk / chTotal) * 100)}% came through M-Pesa prompts.` : ""} {now.channels.reversalCount > 0 ? `${now.channels.reversalCount} reversal${now.channels.reversalCount === 1 ? "" : "s"} took back ${ksh(now.channels.reversals)}.` : "No reversals."}</p>
             </section>
@@ -208,10 +210,10 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
             <section className="card" aria-labelledby="rw-h">
               <h3 className="h3 mb-12" id="rw-h">Rent and water</h3>
               <ul className="ch-list">
-                <li><i className="c-stk" />Rent charged<b>{ksh(now.rentCharged)}</b></li>
-                <li><i className="c-csv" />Water and other charged<b>{ksh(now.waterCharged)}</b></li>
-                {now.channels.c2b > 0 && <li><i className="c-c2b" />Paybill<b>{ksh(now.channels.c2b)}</b></li>}
-                <li><i className="c-manual" />Rent received (estimate)<b>{ksh(now.rentReceived)}</b></li>
+                <li><i className="c-stk" />Rent charged<b><Ksh n={now.rentCharged} /></b></li>
+                <li><i className="c-csv" />Water and other charged<b><Ksh n={now.waterCharged} /></b></li>
+                {now.channels.c2b > 0 && <li><i className="c-c2b" />Paybill<b><Ksh n={now.channels.c2b} /></b></li>}
+                <li><i className="c-manual" />Rent received (estimate)<b><Ksh n={now.rentReceived} /></b></li>
               </ul>
               <p className="small muted mt-8">Payments are not split between rent and water, so rent received assumes each tenant pays rent before water.</p>
             </section>

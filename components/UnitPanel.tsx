@@ -9,8 +9,9 @@ import {
 } from "@/lib/ledger";
 import { UnitState, STATUS_LABEL } from "@/lib/status";
 import { addPayment } from "@/lib/cloud";
-import ReceiptSlip from "./ReceiptSlip";
-import UnitBadge from "./UnitBadge";
+import ReceiptSlip, { Stamp } from "./ReceiptSlip";
+import UnitPortrait from "./UnitPortrait";
+import MethodCard from "./MethodCard";
 import { IconChevron, IconChat, IconPhone, IconReceipt, IconUndo, IconX, IconPlus, IconCheck, IconAlert } from "./Icons";
 
 export interface StkState {
@@ -124,7 +125,7 @@ export default function UnitPanel({
       <div className="backdrop" onClick={onClose} />
       <aside className="sheet" role="dialog" aria-modal="true" aria-labelledby="panel-title">
         <div className="sheet-head">
-          <UnitBadge floor={entry.floor} status={state.status} size={56} />
+          <UnitPortrait floor={entry.floor} unit={entry.unit} status={state.status} size={60} />
           <div className="grow">
             <h2 className="h2" id="panel-title">Floor {entry.floor}, {entry.unit}</h2>
             <p className="muted small">
@@ -134,10 +135,11 @@ export default function UnitPanel({
           <button ref={closeRef} className="btn btn-line btn-icon" onClick={onClose} aria-label="Close"><IconX /></button>
         </div>
 
-        <div className="card card-flat balance mb-16">
+        <div className={`card card-flat balance is-${state.status} mb-16`}>
           <div className="row between">
             <span className={`pill pill-${state.status}`}>{STATUS_LABEL[state.status]}</span>
-            <span className="faint small">Rent {entry.rent.toLocaleString()}{entry.water ? ` + water ${entry.water.toLocaleString()}` : ""}</span>
+            {(state.status === "paid" || state.status === "owe") && <span className="bal-stamp" aria-hidden><Stamp kind={state.status === "paid" ? "paid" : "overdue"} seed={`${entry.floor}${entry.unit}${month}`} /></span>}
+            <span className="faint small bal-note">Rent {entry.rent.toLocaleString()}{entry.water ? ` + water ${entry.water.toLocaleString()}` : ""}</span>
           </div>
           <dl className="kv mt-12">
             <div><dt>Due</dt><dd>{state.due.toLocaleString()}</dd></div>
@@ -229,6 +231,7 @@ export default function UnitPanel({
                   <div key={p.id} className={`pay-row ${isReversed ? "is-reversed" : ""}`}>
                     <button type="button" className="stub-open" aria-expanded={slip === p.id} aria-label={`${slip === p.id ? "Close" : "Show"} the slip for KSh ${Math.abs(p.amount).toLocaleString()}, ${p.paidOn}`}
                       onClick={() => setSlip(slip === p.id ? null : p.id)}><IconChevron aria-hidden /></button>
+                    <MethodCard source={p.source} size={42} />
                     <div>
                       <div className="strong small">
                         {SOURCE_LABEL[p.source]}{p.receipt ? ` · ${p.receipt}` : ""}

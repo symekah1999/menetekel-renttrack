@@ -1,0 +1,135 @@
+/* ------------------------------------------------------------------
+   Menetekel RentTrack: craft layer
+
+   The last pass, over material.css and strongroom.css: card stock, foil,
+   ink, the light under the cursor, and the controls browsers draw for you.
+   Remove its import in app/layout.tsx to go back one step.
+------------------------------------------------------------------- */
+:root {
+  /* paper fibre at two to three parts in a hundred: felt more than seen */
+  --stock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.13 0 0 0 0 0.3 0 0 0 0.2 -0.075'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  --metal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.13 0 0 0 0 0.25 0 0 0 0.75 -0.26'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  --porcelain: var(--stock), linear-gradient(168deg, #ffffff 0%, #fcfbfd 42%, #f5f3f7 100%);
+  --beam: rgba(255, 214, 138, 0.22); --beam-edge: rgba(186, 130, 34, 0.75);
+  --foil: linear-gradient(100deg, #8f661a 0%, #f4dc98 16%, #b4842c 32%, #fff2c2 50%, #a8761f 66%, #ecce7c 84%, #97691b 100%);
+  --rule: linear-gradient(90deg, transparent, var(--line-strong) 7%, var(--line-strong) 72%, transparent) 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --stock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.86 0 0 0 0 1 0 0 0 0.17 -0.066'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); --porcelain: var(--stock), linear-gradient(168deg, #2b2549 0%, #211c39 45%, #1b172f 100%); --beam: rgba(190, 166, 255, 0.17); --beam-edge: rgba(214, 196, 255, 0.7); }
+}
+:root[data-theme="dark"] { --stock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.86 0 0 0 0 1 0 0 0 0.17 -0.066'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); --porcelain: var(--stock), linear-gradient(168deg, #2b2549 0%, #211c39 45%, #1b172f 100%); --beam: rgba(190, 166, 255, 0.17); --beam-edge: rgba(214, 196, 255, 0.7); }
+
+/* ---------- the light under the cursor ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .kpi, .side-card, .sumbar, .balance { position: relative; }
+  .side-card { position: sticky; }
+  :is(.kpi, .side-card, .sumbar, .tcard:not(.is-vacant), div.balance):hover { background: radial-gradient(260px circle at var(--lx, -400px) var(--ly, -400px), var(--beam), transparent 72%), var(--porcelain); }
+  /* the edge nearest the light catches it */
+  :is(.kpi, .side-card, .sumbar, .tcard:not(.is-vacant), div.balance)::after {
+    content: ""; display: block; position: absolute; inset: 0; width: auto; height: auto; z-index: 1; border-radius: inherit; padding: 1.2px; pointer-events: none; opacity: 0; transition: opacity 0.35s;
+    background: radial-gradient(190px circle at var(--lx, -400px) var(--ly, -400px), var(--beam-edge), transparent 72%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  :is(.kpi, .side-card, .sumbar, .tcard:not(.is-vacant), div.balance):hover::after { opacity: 1; }
+  :root[data-calm] :is(.kpi, .side-card, .sumbar, .tcard, div.balance)::after { display: none; }
+}
+
+/* ---------- keys: the rim darkens and the shadow is squeezed flat ---------- */
+.btn:active:not([disabled]), .seg button:active, .rtabs button:active { filter: brightness(0.965); }
+.btn-line:active:not([disabled]), .btn-soft:not(.btn-pay):active:not([disabled]), .btn-danger:active:not([disabled]) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 46%, transparent), inset 0 3px 5px rgba(24, 14, 60, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.35); }
+.btn-primary:active:not([disabled]) { box-shadow: 0 0 0 1.5px #160a42, inset 0 4px 7px rgba(10, 2, 44, 0.62), inset 0 -1px 0 rgba(255, 255, 255, 0.16); }
+.btn-pay.btn-primary:active:not([disabled]) { box-shadow: 0 0 0 1.5px #160a42, inset 0 3px 7px rgba(10, 2, 44, 0.6), 0 1px 0 1px #1c0f4a; }
+.btn-line, .btn-soft { background-image: var(--stock), linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.btn-line, .btn-soft) { background-image: var(--stock), linear-gradient(180deg, rgba(226, 214, 255, 0.07), transparent); } }
+:root[data-theme="dark"] :is(.btn-line, .btn-soft) { background-image: var(--stock), linear-gradient(180deg, rgba(226, 214, 255, 0.07), transparent); }
+
+/* ---------- figures: the number speaks, the currency whispers ---------- */
+.cur { font-size: 0.64em; font-weight: 600; letter-spacing: 0.01em; opacity: 0.76; font-variation-settings: "wdth" 100; }
+.ch-list .cur, .meter-row .cur { font-size: 0.86em; }
+.display-num small { opacity: 0.9; }
+
+/* ---------- rules that fade before they reach the edge ---------- */
+.attn-item, .pay-row, .recent-list li + li, .set-row, .dl-group, .slip-rows > div { border-image: var(--rule); }
+.slip-rows > div { border-image: linear-gradient(90deg, rgba(16, 54, 43, 0.22), rgba(16, 54, 43, 0.1) 70%, transparent) 1; }
+.divider { background: linear-gradient(90deg, transparent, var(--line-strong) 10%, var(--line-strong) 70%, transparent); height: 1px; }
+.sumbar > div { border-image: linear-gradient(180deg, transparent, var(--line-strong) 30%, var(--line-strong) 70%, transparent) 1; }
+table.data tbody td { border-bottom-color: color-mix(in srgb, var(--line) 80%, transparent); }
+
+/* ---------- homes ---------- */
+.portrait { flex: none; display: block; border-radius: 11px; --on: #8d87a3; box-shadow: 0 0 0 1px rgba(40, 26, 14, 0.4), 0 0 0 3px var(--surface), 0 0 0 4px var(--edge), 0 5px 8px -2px rgba(24, 14, 60, 0.42); margin: 4px; }
+.portrait[data-status="paid"] { --on: #27d08a; } .portrait[data-status="part"] { --on: #ffb02a; } .portrait[data-status="owe"] { --on: #ff4a45; } .portrait[data-status="due"] { --on: #a184ff; }
+.up-led { fill: var(--on); filter: drop-shadow(0 0 1.6px var(--on)); }
+.portrait[data-status="vacant"] { filter: saturate(0.55) brightness(0.93); }
+.sheet-head { align-items: center; } .sheet-head > .btn { align-self: flex-start; }
+.ob-lit { stroke: rgba(255, 255, 255, 0.4); stroke-width: 0.4; }
+
+/* the building keeps you company while the list beside it scrolls */
+@media (min-width: 1101px) { .home-grid > .stage-wrap { position: sticky; top: 24px; } }
+
+/* ---------- ways of paying ---------- */
+.mcard { flex: none; display: block; overflow: visible; filter: drop-shadow(0 1px 0.6px rgba(20, 10, 40, 0.4)) drop-shadow(0 3px 2.5px rgba(20, 10, 40, 0.22)); transition: transform 0.55s var(--spring); }
+.feed-row[class*="src-"] { grid-template-columns: 46px minmax(0, 1fr) 104px 14px; gap: 14px; --cut: 153px; }
+.recent-row { grid-template-columns: 42px minmax(0, 1fr) 96px; gap: 14px; }
+@media (hover: hover) { :is(.feed-row, .recent-row):hover .mcard { transform: translateY(-2px) rotate(-3deg); } }
+.pay-row:has(> .stub-open) { grid-template-columns: 26px 42px minmax(0, 1fr) auto; }
+.pay-row:has(> .stub-open) > .btn { grid-column: 3 / -1 !important; }
+@media (max-width: 760px) { .feed-row[class*="src-"] { grid-template-columns: 42px minmax(0, 1fr) 84px; gap: 10px; --cut: 101px; } .feed-row .mcard { width: 42px; height: auto; } }
+
+/* ---------- ink and foil ---------- */
+.stamp { transform: rotate(var(--r, -9deg)); filter: url(#ink); mask: none; opacity: 0.9; }
+@keyframes stamp-in { from { opacity: 0; transform: rotate(calc(var(--r, -9deg) - 8deg)) scale(2.1); } 72% { opacity: 0.95; transform: rotate(var(--r, -9deg)) scale(0.94); } }
+.stamp-overdue { color: #b32727; }
+.bal-stamp { display: inline-block; } .bal-stamp .stamp { position: static; display: inline-block; font-size: 16px; padding: 3px 11px 2px; border-width: 2.2px; outline-offset: -5px; }
+.bal-row { min-height: 42px; }
+.balance > .row.between { flex-wrap: wrap; row-gap: 8px; } .balance .bal-note { flex-basis: 100%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bal-stamp .stamp-paid { color: #5fd9a7; } :root:not([data-theme="light"]) .bal-stamp .stamp-overdue { color: #ff8f8a; } }
+:root[data-theme="dark"] .bal-stamp .stamp-paid { color: #5fd9a7; } :root[data-theme="dark"] .bal-stamp .stamp-overdue { color: #ff8f8a; }
+/* a settled balance is finished with a strip of gold leaf; it slides as the light moves */
+.balance.is-paid { background-image: var(--foil), var(--stock), linear-gradient(170deg, var(--wave-sheet), transparent); background-size: 220% 4px, auto, auto; background-position: var(--lx, 30%) 0, 0 0, 0 0; background-repeat: no-repeat, repeat, no-repeat; }
+div.balance.is-paid:hover { background-image: var(--foil), radial-gradient(260px circle at var(--lx, -400px) var(--ly, -400px), var(--beam), transparent 72%), var(--porcelain); background-size: 220% 4px, auto, auto, auto; background-position: calc(var(--lx, 30%) * -0.6) 0, 0 0, 0 0, 0 0; background-repeat: no-repeat; }
+.slip-seal.foil .lo { stroke: url(#foil); stroke-width: 1.7; } .slip-seal.foil .lo text { fill: #94691c; } .slip-seal.foil .hi { stroke: rgba(255, 255, 255, 0.8); }
+.slip-seal.foil { filter: drop-shadow(0 0.6px 0.4px rgba(80, 50, 6, 0.55)); }
+
+div.balance.is-paid { background-image: var(--foil), var(--porcelain); background-size: 220% 4px, auto, auto; background-position: 30% 0, 0 0, 0 0; background-repeat: no-repeat, repeat, no-repeat; }
+.lapse .facade, .review .facade, .scene[data-phase="night"] .facade { --lit: rgba(226, 214, 255, 0.12); --edge: rgba(0, 0, 0, 0.5); }
+
+/* the tenancy agreement: a folded deed with a ribbon */
+.deed { position: relative; background: var(--stock), linear-gradient(225deg, transparent 21px, rgba(0, 0, 0, 0) 0), var(--porcelain); }
+.deed::before { content: ""; position: absolute; top: 0; right: 24px; width: 17px; height: 40px; background: linear-gradient(90deg, rgba(0, 0, 0, 0.24), transparent 30%, rgba(255, 255, 255, 0.28) 55%, rgba(0, 0, 0, 0.2)), #6b4dc6; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.deed::after { content: ""; position: absolute; top: 6px; right: 21px; width: 23px; height: 23px; border-radius: 50%; background: radial-gradient(circle, transparent 46%, rgba(96, 62, 8, 0.45) 48% 52%, transparent 54%), var(--foil); box-shadow: 0 1px 2px rgba(50, 28, 0, 0.5), inset 0 1px 0 rgba(255, 250, 220, 0.8); }
+.deed > h3 { padding-right: 46px; }
+
+/* ---------- brushed metal ---------- */
+.plate, .urow .pill { background: var(--metal), var(--steel); }
+.tcard:not(.is-vacant) .avatar { background: var(--metal), linear-gradient(168deg, #ffeab5 0%, #e3b355 42%, #bd8733 74%, #dfae52 100%); }
+
+/* ---------- notices: clear acrylic, not lilac ---------- */
+.banner:not(.banner-ok, .banner-bad, .banner-warn) { color: var(--ink); background: linear-gradient(170deg, color-mix(in srgb, var(--surface) 82%, transparent), color-mix(in srgb, var(--surface) 48%, transparent)); box-shadow: 0 0 0 1px var(--edge), inset 0 1px 0 var(--lit), 0 3px 6px -2px rgba(24, 14, 60, 0.12); }
+.banner:not(.banner-ok, .banner-bad, .banner-warn) svg { color: var(--brand); }
+.nav-pill { background: var(--porcelain); }
+
+/* ---------- controls the browser used to draw ---------- */
+input[type="checkbox"] {
+  appearance: none; flex: none; display: inline-grid; place-items: center; min-width: 20px; min-height: 20px; margin: 0; border-radius: 6px; cursor: pointer; background: var(--well); box-shadow: inset 0 1.5px 3px rgba(24, 14, 60, 0.32), inset 0 0 0 1px rgba(24, 14, 60, 0.28), 0 1px 0 var(--lit); transition: background 0.2s, box-shadow 0.2s, transform 0.5s var(--spring);
+}
+input[type="checkbox"]::before { content: ""; width: 12px; height: 9px; background: #fff; clip-path: polygon(0 52%, 14% 36%, 38% 62%, 85% 4%, 100% 20%, 40% 100%); transform: scale(0); transition: transform 0.45s var(--spring); }
+input[type="checkbox"]:checked { background: var(--enamel); box-shadow: var(--enamel-edge), var(--enamel-cast); } input[type="checkbox"]:checked::before { transform: scale(1); }
+input[type="checkbox"]:active { transform: scale(0.88); } input[type="checkbox"][disabled] { opacity: 0.45; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) input[type="checkbox"]:not(:checked) { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(226, 214, 255, 0.34); } }
+:root[data-theme="dark"] input[type="checkbox"]:not(:checked) { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(226, 214, 255, 0.34); }
+input[type="range"] { appearance: none; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--well) 88%, #17062f); box-shadow: inset 0 1.5px 3px rgba(24, 14, 60, 0.42), 0 1px 0 var(--lit); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--well) 88%, #17062f); box-shadow: inset 0 1.5px 3px rgba(24, 14, 60, 0.42), 0 1px 0 var(--lit); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 22%, transparent 24%), conic-gradient(from 20deg, #f6f7fa, #aab1c2, #f6f7fa, #a2a9ba, #eef0f5, #a7aebf, #f6f7fa); box-shadow: 0 0 0 1px rgba(50, 58, 84, 0.55), inset 0 1px 0 #fff, 0 3px 6px -1px rgba(24, 14, 60, 0.5); transition: transform 0.4s var(--spring); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: conic-gradient(from 20deg, #f6f7fa, #aab1c2, #f6f7fa, #a2a9ba, #eef0f5, #a7aebf, #f6f7fa); box-shadow: 0 0 0 1px rgba(50, 58, 84, 0.55), 0 3px 6px -1px rgba(24, 14, 60, 0.5); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(0.92); }
+input[type="range"]:focus-visible { outline: 2.5px solid var(--brand); outline-offset: 4px; border-radius: 99px; }
+
+/* the Cumulative bars: fired clay, lit from the left */
+.bar-col.low { background: linear-gradient(90deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.05) 36%, rgba(40, 0, 0, 0.3)), linear-gradient(180deg, #e0645b, #96272b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 4px 3px 6px -2px rgba(60, 10, 20, 0.45); }
+
+/* ---------- pages with nothing on them ---------- */
+.empty-art { display: block; margin: 0 auto 14px; max-width: 100%; }
+.side-card .empty-art { margin-top: 10px; }
+
+@media print { .stamp { filter: none; } }

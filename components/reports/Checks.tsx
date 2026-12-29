@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
 import Link from "next/link";
 import { runChecks } from "@/lib/dataChecks";
 import { ReportData } from "./data";
@@ -20,7 +21,7 @@ export default function Checks({ d }: { d: ReportData }) {
         <div className="kpi"><dt>Minor</dt><dd>{n.low}</dd></div>
       </dl>
       {issues.length === 0 ? (
-        <div className="card empty-state"><IconCheck width={28} height={28} className="ok" /><h3 className="h2 mt-8 mb-8">Everything checks out</h3><p className="muted">No gaps, duplicates or missing details found.</p></div>
+        <div className="card empty-state"><EmptyArt kind="clear" /><h3 className="h2 mt-8 mb-8">Everything checks out</h3><p className="muted">No gaps, duplicates or missing details found.</p></div>
       ) : (
         <ul className="feed-list">
           {issues.map((i) => (

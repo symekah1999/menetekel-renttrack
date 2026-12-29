@@ -12,7 +12,10 @@ import { useMonth } from "@/lib/useMonth";
 import { unitState, STATUS_LABEL } from "@/lib/status";
 import { loadCumulative, earlierBalance } from "@/lib/cumulative";
 import AuthGuard from "@/components/AuthGuard";
-import UnitBadge from "@/components/UnitBadge";
+import UnitPortrait from "@/components/UnitPortrait";
+import MethodCard from "@/components/MethodCard";
+import EmptyArt from "@/components/EmptyArt";
+import { Stamp } from "@/components/ReceiptSlip";
 import { unitId } from "@/components/Building";
 import RateRing from "@/components/RateRing";
 import { dueState, isBeforeDue } from "@/lib/due";
@@ -155,15 +158,18 @@ function DashboardPage() {
           {sel ? (
             <>
               <div className="row between gap-12 mb-12">
-                <UnitBadge floor={sel.e.floor} status={sel.s.status} size={56} />
+                <UnitPortrait floor={sel.e.floor} unit={sel.e.unit} status={sel.s.status} size={64} />
                 <div className="grow">
                   <h2 className="h2">Floor {sel.e.floor}, {sel.e.unit}</h2>
                   <p className="muted small">{sel.e.tenant || (sel.e.vacant ? "Vacant" : "No tenant name yet")}</p>
                 </div>
                 <button className="btn btn-line btn-icon" aria-label="Close unit" onClick={() => setSelected(null)}><IconX /></button>
               </div>
-              <span className={`pill pill-${sel.s.status}`}>{STATUS_LABEL[sel.s.status]}</span>
-              <dl className="kv balance mt-16">
+              <div className="row between bal-row">
+                <span className={`pill pill-${sel.s.status}`}>{STATUS_LABEL[sel.s.status]}</span>
+                {(sel.s.status === "paid" || sel.s.status === "owe") && <span className="bal-stamp" aria-hidden><Stamp key={`${sel.e.floor}${sel.e.unit}`} kind={sel.s.status === "paid" ? "paid" : "overdue"} seed={`${sel.e.floor}${sel.e.unit}${month}`} /></span>}
+              </div>
+              <dl className={`kv balance is-${sel.s.status} mt-16`}>
                 <div><dt>Due</dt><dd>{sel.s.due.toLocaleString()}</dd></div>
                 <div><dt>Paid</dt><dd className="ok">{sel.s.paid.toLocaleString()}</dd></div>
                 <div>
@@ -197,15 +203,15 @@ function DashboardPage() {
                 {mv.billed && owing.length > 1 && <button className="btn btn-soft btn-sm" onClick={() => setQueue(true)}><IconChat /> Remind all {owing.length}</button>}
               </div>
               {!mv.billed ? (
-                <p className="muted">Once {MONTHS[month]} is opened, units that still owe will be listed here, largest balance first. Tap any window to see its unit.</p>
+                <><EmptyArt kind="month" /><p className="muted">Once {MONTHS[month]} is opened, units that still owe will be listed here, largest balance first. Tap any window to see its unit.</p></>
               ) : owing.length === 0 ? (
-                <p className="muted">Every occupied unit is clear for {MONTHS[month]}. Nothing to chase. Tap any window to see its unit.</p>
+                <><EmptyArt kind="clear" /><p className="muted">Every occupied unit is clear for {MONTHS[month]}. Nothing to chase. Tap any window to see its unit.</p></>
               ) : (
                 <div>
                   {owing.slice(0, 6).map(({ e, s }) => (
                     <div className="attn-item" key={unitId(e.floor, e.unit)}>
                       <div className="with-badge">
-                        <UnitBadge floor={e.floor} status={s.status} size={42} />
+                        <UnitPortrait floor={e.floor} unit={e.unit} status={s.status} size={48} />
                         <div>
                         <div className="strong">Floor {e.floor}, {e.unit}</div>
                         <div className="muted small">
@@ -247,7 +253,7 @@ function DashboardPage() {
               return (
                 <li key={p.id}>
                   <Link href={`/collect?month=${p.month}&floor=${p.floor}&unit=${encodeURIComponent(p.unit)}`} className="recent-row">
-                    <span className="recent-dot" data-src={p.source} aria-hidden />
+                    <MethodCard source={p.source} size={42} />
                     <span className="recent-main">
                       <span className="strong">{(p.month === month && e?.tenant) || `Floor ${p.floor}, ${p.unit}`}</span>
                       <span className="faint small">Floor {p.floor}, {p.unit} · {p.paidOn} · {p.source === "stk" ? "M-Pesa prompt" : p.source === "c2b" ? "Paybill" : p.source === "csv" ? "Statement" : p.source === "reversal" ? "Reversal" : "By hand"}</span>

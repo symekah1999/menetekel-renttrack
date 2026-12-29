@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FLOORS, MONTHS, PROPERTY, unitsForFloor } from "@/lib/config";
@@ -242,7 +243,7 @@ function CollectInner() {
       {manager && cloud && mv.loaded && mv.billed && <PaybillInbox year={mv.year} month={month} rows={mv.eff} />}
 
       {!mv.loaded ? null : !mv.billed ? (
-        <div className="card" style={{ textAlign: "center", padding: "36px 24px" }}>
+        <div className="card" style={{ textAlign: "center", padding: "36px 24px" }}><EmptyArt kind="month" />
           <h2 className="h2 mb-8">{MONTHS[month]} hasn&apos;t been opened yet</h2>
           <p className="muted mb-16" style={{ maxWidth: "46ch", margin: "0 auto 18px" }}>
             Opening a month sets up every unit with its rent and carries over tenant names and phone numbers.

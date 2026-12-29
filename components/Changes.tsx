@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { AuditRow, describeChange, joinEdits } from "@/lib/audit";
@@ -22,7 +23,7 @@ export default function Changes() {
   if (state === "local") return <div className="card"><p className="muted">The history is kept once cloud accounts are set up.</p></div>;
   if (state === "offline") return <div className="card"><p className="muted">The history needs a connection. Try again when you are online.</p></div>;
   if (!rows) return <p className="muted">Loading…</p>;
-  if (!rows.length) return <div className="card empty-state"><p className="muted">No changes recorded yet. The history starts from the day the database was updated.</p></div>;
+  if (!rows.length) return <div className="card empty-state"><EmptyArt kind="ledger" /><p className="muted">No changes recorded yet. The history starts from the day the database was updated.</p></div>;
   const day = (s: string) => new Date(s).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
   return (
     <>

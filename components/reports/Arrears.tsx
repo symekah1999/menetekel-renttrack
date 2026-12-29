@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyArt from "@/components/EmptyArt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { MONTHS, PROPERTY } from "@/lib/config";
@@ -51,9 +52,9 @@ export default function Arrears({ d, month, setMonth }: { d: ReportData; month: 
 
       <dl className="kpis rkpis stagger">
         {BUCKETS.map((l, i) => (
-          <div className="kpi" key={l}><dt>{l}</dt><dd className={sums[i] > 0 ? (i >= 2 ? "owe" : "") : "ok"}>KSh {sums[i].toLocaleString()}</dd></div>
+          <div className="kpi" key={l}><dt>{l}</dt><dd className={sums[i] > 0 ? (i >= 2 ? "owe" : "") : "ok"}><small className="cur">KSh</small> {sums[i].toLocaleString()}</dd></div>
         ))}
-        <div className="kpi"><dt>Total owed</dt><dd className={total > 0 ? "owe" : "ok"}>KSh {total.toLocaleString()}</dd></div>
+        <div className="kpi"><dt>Total owed</dt><dd className={total > 0 ? "owe" : "ok"}><small className="cur">KSh</small> {total.toLocaleString()}</dd></div>
         <div className="kpi"><dt>Units owing</dt><dd>{rows.length}</dd></div>
       </dl>
 
@@ -64,7 +65,7 @@ export default function Arrears({ d, month, setMonth }: { d: ReportData; month: 
       )}
 
       {rows.length === 0 ? (
-        <div className="card empty-state"><h3 className="h2 mb-8">Nothing owed</h3><p className="muted">Every occupied unit is clear up to {MONTHS[month]}.</p></div>
+        <div className="card empty-state"><EmptyArt kind="clear" /><h3 className="h2 mb-8">Nothing owed</h3><p className="muted">Every occupied unit is clear up to {MONTHS[month]}.</p></div>
       ) : (
         <div className="tbl-wrap tall">
           <table className="data" style={{ minWidth: 760 }}>
