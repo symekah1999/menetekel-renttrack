@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque/wdth.css";
 import "@fontsource-variable/figtree";
 import "./globals.css";
+// The look and feel (stone, porcelain, enamel, light). Remove this line to go back to the plain design.
+import "./material.css";
 import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = {
@@ -14,8 +16,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f2f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#14112a" },
+    { media: "(prefers-color-scheme: light)", color: "#e9e7ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#110e20" },
   ],
 };
 

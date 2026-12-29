@@ -5,7 +5,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getSupabase, cloudConfigured } from "@/lib/supabase";
-import { IconBuilding, IconCoins, IconChart, IconGear, IconLayers, IconGrid, IconUsers, IconChevron, IconSearch, IconActivity, IconMore, IconTelescope, IconDrop, IconWrench, IconSparkle } from "./Icons";
+import { IconBuilding, IconChevron, IconMore, IconSearch } from "./Icons";
+import { GlyphDefs, GlyphBuilding, GlyphKey, GlyphCoins, GlyphDrop, GlyphSpanner, GlyphAsk, GlyphReceipt, GlyphBooks, GlyphTelescope, GlyphReport, GlyphGear } from "./Glyphs";
+import Lamp from "./Lamp";
 
 // Loaded only when first opened, so it costs nothing on page load.
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
@@ -14,17 +16,17 @@ import SyncStatus from "./SyncStatus";
 import YearNotice from "./YearNotice";
 
 const LINKS = [
-  { href: "/dashboard", label: "Dashboard", Icon: IconGrid, hint: "The building this month" },
-  { href: "/tenants", label: "Tenants", Icon: IconUsers, hint: "Profiles, unit by unit" },
-  { href: "/collect", label: "Collect rent", Icon: IconCoins, hint: "Payments, unit by unit" },
-  { href: "/water", label: "Water", Icon: IconDrop, hint: "Meter readings and charges" },
-  { href: "/repairs", label: "Repairs", Icon: IconWrench, hint: "What needs fixing" },
-  { href: "/ask", label: "Ask", Icon: IconSparkle, hint: "Questions in your own words" },
-  { href: "/activity", label: "Activity", Icon: IconActivity, hint: "Payments and changes" },
-  { href: "/cumulative", label: "Cumulative", Icon: IconLayers, hint: "Running totals for the year" },
-  { href: "/outlook", label: "Outlook", Icon: IconTelescope, hint: "Forecast, checks and what-ifs" },
-  { href: "/reports", label: "Reports", Icon: IconChart, hint: "Monthly reports and downloads" },
-  { href: "/settings", label: "Settings", Icon: IconGear, hint: "Team, backup and rents" },
+  { href: "/dashboard", label: "Dashboard", Icon: GlyphBuilding, hint: "The building this month" },
+  { href: "/tenants", label: "Tenants", Icon: GlyphKey, hint: "Profiles, unit by unit" },
+  { href: "/collect", label: "Collect rent", Icon: GlyphCoins, hint: "Payments, unit by unit" },
+  { href: "/water", label: "Water", Icon: GlyphDrop, hint: "Meter readings and charges" },
+  { href: "/repairs", label: "Repairs", Icon: GlyphSpanner, hint: "What needs fixing" },
+  { href: "/ask", label: "Ask", Icon: GlyphAsk, hint: "Questions in your own words" },
+  { href: "/activity", label: "Activity", Icon: GlyphReceipt, hint: "Payments and changes" },
+  { href: "/cumulative", label: "Cumulative", Icon: GlyphBooks, hint: "Running totals for the year" },
+  { href: "/outlook", label: "Outlook", Icon: GlyphTelescope, hint: "Forecast, checks and what-ifs" },
+  { href: "/reports", label: "Reports", Icon: GlyphReport, hint: "Monthly reports and downloads" },
+  { href: "/settings", label: "Settings", Icon: GlyphGear, hint: "Team, backup and rents" },
 ];
 
 /** Phones get four places and a More button, with Collect in the middle where the thumb is. */
@@ -115,6 +117,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`app ${rail ? "rail" : ""}`}>
+      <GlyphDefs />
+      <Lamp />
       <aside className="side" aria-label="Side panel">
         <Link href="/dashboard" className="brand side-brand" aria-label="Menetekel Apartments, dashboard">
           <span className="brand-mark"><IconBuilding width={20} height={20} /></span>

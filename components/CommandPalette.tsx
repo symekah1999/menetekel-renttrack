@@ -7,7 +7,8 @@ import { getActiveYear } from "@/lib/store";
 import { tenantsAsOf, unitId } from "@/lib/tenants";
 import { isManager, mayOpen, useRole } from "@/lib/roles";
 import { PaletteItem, rankItems } from "@/lib/search";
-import { IconActivity, IconChart, IconCoins, IconGear, IconGrid, IconLayers, IconSearch, IconSparkle, IconUsers, IconBuilding, IconTelescope, IconDrop, IconWrench } from "./Icons";
+import { IconBuilding, IconSearch, IconSparkle } from "./Icons";
+import { GlyphAsk, GlyphBooks, GlyphBuilding, GlyphCoins, GlyphDrop, GlyphGear, GlyphKey, GlyphReceipt, GlyphReport, GlyphSpanner, GlyphTelescope } from "./Glyphs";
 
 const PAGES: PaletteItem[] = [
   { id: "p-dashboard", kind: "page", title: "Dashboard", hint: "The building this month", href: "/dashboard", keywords: "home building" },
@@ -34,9 +35,9 @@ const ACTIONS: PaletteItem[] = [
 ];
 
 const ICON = {
-  "/dashboard": IconGrid, "/tenants": IconUsers, "/collect": IconCoins, "/activity": IconActivity,
-  "/cumulative": IconLayers, "/reports": IconChart, "/outlook": IconTelescope, "/water": IconDrop, "/repairs": IconWrench, "/ask": IconSparkle, "/settings": IconGear,
-} as Record<string, typeof IconGrid>;
+  "/dashboard": GlyphBuilding, "/tenants": GlyphKey, "/collect": GlyphCoins, "/activity": GlyphReceipt,
+  "/cumulative": GlyphBooks, "/reports": GlyphReport, "/outlook": GlyphTelescope, "/water": GlyphDrop, "/repairs": GlyphSpanner, "/ask": GlyphAsk, "/settings": GlyphGear,
+} as Record<string, typeof GlyphBuilding>;
 
 /** Search anything: pages, actions, every unit and its tenant. Arrow keys to move, Enter to open. */
 export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -112,7 +113,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
         <ul className="cmdk-list" id="cmdk-list" role="listbox">
           {results.length === 0 && <li className="cmdk-empty">Nothing matches “{q}”. Try a name, a phone number or “floor 2 unit 5”.</li>}
           {results.map((r, i) => {
-            const Icon = r.kind === "unit" ? IconBuilding : r.kind === "action" ? IconSparkle : ICON[r.href] ?? IconGrid;
+            const Icon = r.kind === "unit" ? IconBuilding : r.kind === "action" ? IconSparkle : ICON[r.href] ?? GlyphBuilding;
             return (
               <li key={r.id} id={`cmdk-${r.id}`} role="option" aria-selected={i === active}
                 className={`cmdk-item ${i === active ? "on" : ""}`}

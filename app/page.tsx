@@ -1,21 +1,22 @@
 import Link from "next/link";
 import { TOTAL_UNITS } from "@/lib/config";
 import FacadeArt from "@/components/FacadeArt";
-import { IconArrowRight, IconBuilding, IconCoins, IconPhone, IconReceipt } from "@/components/Icons";
+import { IconArrowRight, IconBuilding, IconCoins } from "@/components/Icons";
+import { GlyphBuilding, GlyphCoins, GlyphDefs, GlyphReceipt } from "@/components/Glyphs";
 
 const FEATURES = [
   {
-    Icon: IconBuilding,
+    Icon: GlyphBuilding,
     title: "See the whole building at a glance",
     body: "Every unit is a window that fills with colour as its rent arrives. You can tell who has paid without opening a spreadsheet.",
   },
   {
-    Icon: IconPhone,
+    Icon: GlyphCoins,
     title: "Ask for rent on M-Pesa",
     body: "Send a payment prompt to a tenant's phone. When they enter their PIN, the payment lands in the ledger with its receipt number.",
   },
   {
-    Icon: IconReceipt,
+    Icon: GlyphReceipt,
     title: "Every shilling stays on record",
     body: "Payments are never overwritten. A mistake is reversed with a new entry, and the same M-Pesa receipt can't be recorded twice.",
   },
@@ -31,6 +32,7 @@ const STEPS = [
 export default function IntroPage() {
   return (
     <div className="lp">
+      <GlyphDefs />
       <header className="lp-wrap lp-head">
         <Link href="/" className="brand" aria-label="Menetekel Apartments">
           <span className="brand-mark"><IconBuilding width={20} height={20} /></span>
