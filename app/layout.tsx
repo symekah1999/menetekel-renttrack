@@ -10,7 +10,10 @@ import "./strongroom.css";
 import "./craft.css";
 // Signature work: tilt and sheen, security printing, the lit elevation, machined controls, celebrations.
 import "./signature.css";
+// The studio: lit textures, one lamp at 45 degrees, thickness, sockets and carved fields.
+import "./studio.css";
 import PwaRegister from "@/components/PwaRegister";
+import { GlyphDefs } from "@/components/Glyphs";
 
 export const metadata: Metadata = {
   title: "Menetekel Apartments — RentTrack",
@@ -22,8 +25,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9e7ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#110e20" },
+    { media: "(prefers-color-scheme: light)", color: "#35205f" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1232" },
   ],
 };
 
@@ -39,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <GlyphDefs />
         <PwaRegister />
         {children}
       </body>

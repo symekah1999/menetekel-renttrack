@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getSupabase, cloudConfigured } from "@/lib/supabase";
 import { IconBuilding, IconChevron, IconMore, IconSearch } from "./Icons";
-import { GlyphDefs, GlyphBuilding, GlyphKey, GlyphCoins, GlyphDrop, GlyphSpanner, GlyphAsk, GlyphReceipt, GlyphBooks, GlyphTelescope, GlyphReport, GlyphGear } from "./Glyphs";
+import { GlyphWallet, GlyphBuilding, GlyphKey, GlyphDrop, GlyphSpanner, GlyphAsk, GlyphReceipt, GlyphBooks, GlyphTelescope, GlyphReport, GlyphGear } from "./Glyphs";
 import Lamp from "./Lamp";
 
 // Loaded only when first opened, so it costs nothing on page load.
@@ -18,7 +18,7 @@ import YearNotice from "./YearNotice";
 const LINKS = [
   { href: "/dashboard", label: "Dashboard", Icon: GlyphBuilding, hint: "The building this month" },
   { href: "/tenants", label: "Tenants", Icon: GlyphKey, hint: "Profiles, unit by unit" },
-  { href: "/collect", label: "Collect rent", Icon: GlyphCoins, hint: "Payments, unit by unit" },
+  { href: "/collect", label: "Collect rent", Icon: GlyphWallet, hint: "Payments, unit by unit" },
   { href: "/water", label: "Water", Icon: GlyphDrop, hint: "Meter readings and charges" },
   { href: "/repairs", label: "Repairs", Icon: GlyphSpanner, hint: "What needs fixing" },
   { href: "/ask", label: "Ask", Icon: GlyphAsk, hint: "Questions in your own words" },
@@ -117,7 +117,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`app ${rail ? "rail" : ""}`}>
-      <GlyphDefs />
       <Lamp />
       <aside className="side" aria-label="Side panel">
         <Link href="/dashboard" className="brand side-brand" aria-label="Menetekel Apartments, dashboard">

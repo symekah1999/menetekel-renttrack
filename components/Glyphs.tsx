@@ -8,7 +8,7 @@ import { PortraitDefs } from "./UnitPortrait";
  */
 type P = SVGProps<SVGSVGElement>;
 const g = (p: P): P => ({ width: 28, height: 28, viewBox: "0 0 32 32", fill: "none", "aria-hidden": true, ...p, className: `glyph ${p.className ?? ""}` });
-const Floor = ({ w = 9, y = 28.4 }: { w?: number; y?: number }) => <ellipse cx="16" cy={y} rx={w} ry="1.7" fill="url(#gl-contact)" />;
+const Floor = ({ w = 9, y = 28.4 }: { w?: number; y?: number }) => <ellipse cx="18" cy={y + 0.4} rx={w + 1.5} ry="2" fill="url(#gl-contact)" />;
 
 export function GlyphDefs() {
   const lg = (id: string, stops: [number, string][], v: [number, number, number, number] = [0, 0, 0.35, 1]) => (
@@ -24,6 +24,7 @@ export function GlyphDefs() {
         {lg("gl-steel", [[0, "#ffffff"], [0.35, "#c4cad8"], [0.65, "#8790a6"], [1, "#bcc3d2"]])}
         {lg("gl-steel-d", [[0, "#7c859b"], [1, "#424a5f"]])}
         {lg("gl-paper", [[0, "#ffffff"], [1, "#dcd8ea"]])}
+        {lg("gl-hide", [[0, "#c98a50"], [0.45, "#8d4f22"], [1, "#54290d"]])}
         {lg("gl-water", [[0, "#bff0ff"], [0.4, "#4fb4ea"], [1, "#1a5fb0"]])}
         {lg("gl-green", [[0, "#7be3b6"], [1, "#14754f"]])}
         {[["paid", "var(--paid)"], ["owed", "color-mix(in srgb, var(--owe) 42%, var(--surface))"]].map(([k, c]) => (
@@ -51,6 +52,14 @@ export const GlyphBuilding = (p: P) => (
     <path d="M5 6.200 21.800 4v2.200L5 8.300z" fill="url(#gl-enamel)" />
     {[10.5, 15.5, 20.5].map((y, r) => [8.2, 12.4, 16.6].map((x, c) => <rect key={`${y}${x}`} x={x} y={y - c * 0.35} width="2.8" height="3.3" rx="0.4" fill={(r + c) % 3 === 1 ? "#4a3d78" : "url(#gl-lamp)"} />))}
     <path d="M11.700 28v-3h3.600v3z" fill="url(#gl-enamel-d)" /><path d="M6 6.500 8 6.200V28H6z" fill="#fff" opacity="0.45" />
+  </svg>
+);
+export const GlyphWallet = (p: P) => (
+  <svg {...g(p)}><Floor w={12} />
+    <g transform="rotate(-8 15 9)"><rect x="6" y="4" width="18" height="10" rx="0.8" fill="url(#mc-note)" stroke="#4f7a5a" strokeWidth="0.4" /><circle cx="15" cy="9" r="2.6" fill="#eaf4e4" stroke="#4f7a5a" strokeWidth="0.4" /></g>
+    <path d="M4.6 10.6h22a2 2 0 0 1 2 2V26a2 2 0 0 1-2 2h-22a2 2 0 0 1-2-2V12.6a2 2 0 0 1 2-2z" fill="#3b1d0b" /><path d="M4 9.6h21.8a2 2 0 0 1 2 2V25a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V11.6a2 2 0 0 1 2-2z" fill="url(#gl-hide)" />
+    <rect x="3.5" y="11.1" width="22.8" height="14.4" rx="1.2" fill="none" stroke="#f0c98c" strokeWidth="0.6" strokeDasharray="1.3 0.9" /><path d="M2.6 11c6 1.2 19 1.2 24.6 0" stroke="#fff" strokeOpacity="0.35" strokeWidth="0.8" />
+    <path d="M20 15.5h9.5v6H20a3 3 0 0 1 0-6z" fill="#5d3013" /><path d="M19.7 15h9.3v5.7h-9.3a2.850 2.850 0 0 1 0-5.7z" fill="url(#gl-hide)" /><circle cx="20.5" cy="17.9" r="1.7" fill="url(#gl-brass)" stroke="#6f4511" strokeWidth="0.3" />
   </svg>
 );
 export const GlyphKey = (p: P) => (

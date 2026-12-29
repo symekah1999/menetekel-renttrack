@@ -2,7 +2,7 @@ import Link from "next/link";
 import { TOTAL_UNITS } from "@/lib/config";
 import FacadeArt from "@/components/FacadeArt";
 import { IconArrowRight, IconBuilding, IconCoins } from "@/components/Icons";
-import { GlyphBuilding, GlyphCoins, GlyphDefs, GlyphReceipt } from "@/components/Glyphs";
+import { GlyphBuilding, GlyphCoins, GlyphReceipt } from "@/components/Glyphs";
 
 const FEATURES = [
   {
@@ -32,7 +32,6 @@ const STEPS = [
 export default function IntroPage() {
   return (
     <div className="lp">
-      <GlyphDefs />
       <header className="lp-wrap lp-head">
         <Link href="/" className="brand" aria-label="Menetekel Apartments">
           <span className="brand-mark"><IconBuilding width={20} height={20} /></span>

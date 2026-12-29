@@ -1,5 +1,5 @@
-const CACHE = "menetekel-v20";
-const PRECACHE = ["/", "/dashboard", "/tenants", "/collect", "/cumulative", "/reports", "/outlook", "/water", "/repairs", "/ask", "/settings", "/login"];
+const CACHE = "menetekel-v21";
+const PRECACHE = ["/", "/dashboard", "/tenants", "/collect", "/cumulative", "/reports", "/outlook", "/water", "/repairs", "/ask", "/settings", "/login", "/tex/paper.webp", "/tex/leather.webp", "/tex/brushed.webp", "/tex/stone.webp", "/tex/linen.webp"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
