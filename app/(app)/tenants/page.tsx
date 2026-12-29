@@ -10,7 +10,7 @@ import Intro from "@/components/Intro";
 import dynamic from "next/dynamic";
 
 const TenantPanel = dynamic(() => import("@/components/TenantPanel"), { ssr: false });
-import { IconCheck, IconPhone } from "@/components/Icons";
+import { IconCheck, IconFilter, IconPhone } from "@/components/Icons";
 
 const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
@@ -22,6 +22,7 @@ function TenantsInner() {
   const [floor, setFloor] = useState<number | "all">("all");
   const [q, setQ] = useState("");
   const [needs, setNeeds] = useState(false);
+  const [filters, setFilters] = useState(false);
   const [open, setOpen] = useState<{ floor: number; unit: string } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -112,7 +113,11 @@ function TenantsInner() {
         <div className="kpi"><dt><span className="hide-sm">No phone yet</span><span className="show-sm">No phone</span></dt><dd className={stats.noPhone ? "owe" : ""}>{stats.noPhone}</dd></div>
       </dl>
 
-      <div className="toolbar">
+      <div className="row gap-8 mb-8 show-sm-flex">
+        <input className="input grow" type="search" placeholder="Search name, phone or unit" aria-label="Search tenants" value={q} onChange={(e) => setQ(e.target.value)} />
+        <button type="button" className="btn btn-line" aria-expanded={filters} onClick={() => setFilters(!filters)}><IconFilter /> Filter{floor !== "all" || needs ? " ·" : ""}</button>
+      </div>
+      <div className={`toolbar folds-sm ${filters ? "is-open" : ""}`}>
         <label className="row gap-8">
           <span className="small muted">As of</span>
           <select className="select" style={{ width: 170 }} aria-label="Month shown" value={month} onChange={(e) => setMonth(+e.target.value)}>
@@ -125,7 +130,7 @@ function TenantsInner() {
             <button key={f} aria-pressed={floor === f} onClick={() => setFloor(f)}><span className="hide-sm">Floor </span>{f}</button>
           ))}
         </div>
-        <input className="input" style={{ maxWidth: 240 }} type="search" placeholder="Search name, phone or unit" aria-label="Search tenants"
+        <input className="input hide-sm" style={{ maxWidth: 240 }} type="search" placeholder="Search name, phone or unit" aria-label="Search tenants"
           value={q} onChange={(e) => setQ(e.target.value)} />
         <label className="row gap-8" style={{ cursor: "pointer" }}>
           <input type="checkbox" checked={needs} onChange={(e) => setNeeds(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--brand)" }} />

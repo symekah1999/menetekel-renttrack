@@ -73,7 +73,7 @@ export function parseDmy(s: string): { d: number; m: number; y: number } | null 
 }
 
 /** Which day of the month a payment counts as: 0 if it arrived before the month, 99 if after it. */
-function dayIn(p: Payment, year: number, month: number): number | null {
+export function dayIn(p: Payment, year: number, month: number): number | null {
   const d = parseDmy(p.paidOn);
   if (!d) return null;
   if (d.y < year || (d.y === year && d.m < month)) return 0;

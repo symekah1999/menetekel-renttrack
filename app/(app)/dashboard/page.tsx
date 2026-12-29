@@ -6,16 +6,18 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { MONTHS, PROPERTY, TOTAL_UNITS, fmt } from "@/lib/config";
 import { currentRents, totalRent } from "@/lib/rents";
-import { getActiveYear, whatsAppLink, hasMonthData, monthTotalsFull } from "@/lib/store";
+import { getActiveYear, whatsAppLink, hasMonthData, monthTotalsFull, stepMonth, switchYear } from "@/lib/store";
 import { useCalm, useCountUp, usePaidPulse } from "@/lib/motion";
 import { useMonth } from "@/lib/useMonth";
 import { unitState, STATUS_LABEL } from "@/lib/status";
 import { loadCumulative, earlierBalance } from "@/lib/cumulative";
 import AuthGuard from "@/components/AuthGuard";
-import Building, { unitId } from "@/components/Building";
-import Scene from "@/components/Scene";
+import { unitId } from "@/components/Building";
 import RateRing from "@/components/RateRing";
-import { dueState } from "@/lib/due";
+import { dueState, isBeforeDue } from "@/lib/due";
+import BuildingStage from "@/components/BuildingStage";
+import { useLivePayments } from "@/lib/live";
+import RemindQueue from "@/components/RemindQueue";
 import { latestPayments } from "@/lib/activity";
 
 // The review is only downloaded when someone opens it.
@@ -44,14 +46,25 @@ function DashboardPage() {
     if (wantReview && mv.loaded && mv.billed) { setReviewOpen(true); setWantReview(false); }
   }, [wantReview, mv.loaded, mv.billed]);
 
+  const beforeDue = mv.loaded && isBeforeDue(mv.year, month, PROPERTY.dueDay);
   const states = useMemo(
-    () => mv.eff.map((e) => ({ e, s: unitState(e, mv.billed) })),
-    [mv.eff, mv.billed]
+    () => mv.eff.map((e) => ({ e, s: unitState(e, mv.billed, beforeDue) })),
+    [mv.eff, mv.billed, beforeDue]
   );
+  const [queue, setQueue] = useState(false);
+  const back = mv.loaded ? stepMonth(mv.year, month, -1) : null;
+  const next = mv.loaded ? stepMonth(mv.year, month, 1) : null;
+  function go(to: { year: number; month: number } | null) {
+    if (!to) return;
+    if (to.year !== mv.year) switchYear(to.year);
+    setMonth(to.month);
+    setSelected(null);
+  }
+  const arrived = useLivePayments(mv.loaded ? mv.year : null);
   const cum = useMemo(() => (mv.loaded ? loadCumulative(month, mv.year) : null), [mv.loaded, mv.eff, month, mv.year]);
 
   const owing = states
-    .filter(({ s }) => s.status === "owe" || s.status === "part")
+    .filter(({ s }) => s.status === "owe" || s.status === "due" || s.status === "part")
     .sort((a, b) => b.s.balance - a.s.balance);
   const sel = states.find(({ e }) => unitId(e.floor, e.unit) === selected) ?? null;
   const t = mv.totals;
@@ -62,20 +75,24 @@ function DashboardPage() {
   const recent = useMemo(() => latestPayments(mv.payments, 5), [mv.payments]);
   const hot = usePaidPulse(Object.fromEntries(mv.eff.map((e) => [unitId(e.floor, e.unit), e.paid])), `${mv.year}-${month}`, calm);
   const previousRate = useMemo(
-    () => (mv.loaded && month > 0 && hasMonthData(month - 1, mv.year) ? monthTotalsFull(month - 1, mv.year).rate : null),
+    () => {
+      if (!mv.loaded) return null;
+      const [y, m] = month > 0 ? [mv.year, month - 1] : [mv.year - 1, 11];
+      return hasMonthData(m, y) ? monthTotalsFull(m, y).rate : null;
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mv.loaded, month, mv.year, mv.eff]
   );
 
   // The tapped window grows into the unit card where the browser can animate it.
   function choose(id: string) {
-    const next = selected === id ? null : id;
+    const chosen = selected === id ? null : id;
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (!calm && next && typeof doc.startViewTransition === "function") {
+    if (!calm && chosen && typeof doc.startViewTransition === "function") {
       flushSync(() => setVt(id));
-      doc.startViewTransition(() => { flushSync(() => { setSelected(next); setVt(null); }); });
+      doc.startViewTransition(() => { flushSync(() => { setSelected(chosen); setVt(null); }); });
     } else {
-      setSelected(next);
+      setSelected(chosen);
     }
   }
 
@@ -83,13 +100,11 @@ function DashboardPage() {
     <main className="shell page">
       <div className="row between gap-12 mb-16" style={{ flexWrap: "nowrap" }}>
         <div className="month-nav" role="group" aria-label="Month">
-          <button className="btn btn-line btn-icon" aria-label="Previous month" disabled={month === 0}
-            onClick={() => { setMonth((m) => m - 1); setSelected(null); }}>
+          <button className="btn btn-line btn-icon" aria-label="Previous month" disabled={!back} onClick={() => go(back)}>
             <IconChevron dir="left" />
           </button>
           <strong aria-live="polite">{MONTHS[month]} {year}</strong>
-          <button className="btn btn-line btn-icon" aria-label="Next month" disabled={month === 11}
-            onClick={() => { setMonth((m) => m + 1); setSelected(null); }}>
+          <button className="btn btn-line btn-icon" aria-label="Next month" disabled={!next} onClick={() => go(next)}>
             <IconChevron />
           </button>
         </div>
@@ -132,10 +147,8 @@ function DashboardPage() {
       </section>
 
       <div className="home-grid">
-        <Scene>
-          <Building rows={mv.eff} billed={mv.billed} selected={selected} onSelect={choose}
-            animKey={`${mv.year}-${month}`} hot={hot} vtId={vt} />
-        </Scene>
+        <BuildingStage rows={mv.eff} billed={mv.billed} beforeDue={beforeDue} selected={selected} onSelect={choose}
+          onClear={() => setSelected(null)} animKey={`${mv.year}-${month}`} hot={hot} vtId={vt} loaded={mv.loaded} />
 
         <aside className={`card side-card ${sel ? "vt-target" : ""}`} aria-live="polite">
           {sel ? (
@@ -177,7 +190,10 @@ function DashboardPage() {
             </>
           ) : (
             <>
-              <h2 className="h2 mb-8">Still to collect</h2>
+              <div className="row between gap-8 mb-8">
+                <h2 className="h2">Still to collect</h2>
+                {mv.billed && owing.length > 1 && <button className="btn btn-soft btn-sm" onClick={() => setQueue(true)}><IconChat /> Remind all {owing.length}</button>}
+              </div>
               {!mv.billed ? (
                 <p className="muted">Once {MONTHS[month]} is opened, units that still owe will be listed here, largest balance first. Tap any window to see its unit.</p>
               ) : owing.length === 0 ? (
@@ -193,7 +209,7 @@ function DashboardPage() {
                           {s.status === "part" ? `, paid ${s.paid.toLocaleString()}` : ""}
                         </div>
                       </div>
-                      <div className="amt">{s.balance.toLocaleString()}</div>
+                      <div className={`amt ${beforeDue ? "calm" : ""}`}>{s.balance.toLocaleString()}</div>
                       <div className="attn-actions">
                         <Link className="btn btn-soft btn-sm"
                           href={`/collect?month=${month}&floor=${e.floor}&unit=${encodeURIComponent(e.unit)}&prompt=1`}>
@@ -238,6 +254,15 @@ function DashboardPage() {
             })}
           </ul>
         </section>
+      )}
+      {arrived && (
+        <div className="live-toast" role="status" key={arrived.id}>
+          <span className="live-dot" aria-hidden /><span><b>KSh {arrived.amount.toLocaleString()}</b> just came in from {arrived.name}</span>
+        </div>
+      )}
+      {queue && cum && (
+        <RemindQueue year={year} month={month} beforeDue={beforeDue} onClose={() => setQueue(false)}
+          list={owing.map(({ e, s }) => ({ e, balance: s.balance, earlier: Math.max(0, earlierBalance(cum, e.floor, e.unit, month)) }))} />
       )}
       {reviewOpen && (
         <MonthReview year={mv.year} month={month} rows={mv.eff} payments={mv.payments.filter((p) => p.month === month)}

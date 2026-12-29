@@ -6,6 +6,12 @@ export interface DueState {
   label: string;
 }
 
+/** True until the end of the due day: nobody is late yet. */
+export function isBeforeDue(year: number, month: number, dueDay: number, now: Date = new Date()): boolean {
+  const k = dueState(year, month, dueDay, now).kind;
+  return k === "upcoming" || k === "today" || k === "future";
+}
+
 /** Where the month being viewed stands against its due day, in Nairobi time. */
 export function dueState(year: number, month: number, dueDay: number, now: Date = new Date()): DueState {
   const eat = new Date(now.getTime() + 3 * 3600_000);

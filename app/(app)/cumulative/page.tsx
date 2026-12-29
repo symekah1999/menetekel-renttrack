@@ -3,16 +3,19 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { FLOORS, MONTHS, fmt } from "@/lib/config";
-import { getActiveYear, whatsAppLink, loadMonth } from "@/lib/store";
+import { YEAR_EVENT, getActiveYear, whatsAppLink, loadMonth } from "@/lib/store";
 import { SYNC_EVENT } from "@/lib/cloud";
 import { loadCumulative, UnitCumulative, MonthCell } from "@/lib/cumulative";
 import { STATUS_LABEL, compact } from "@/lib/status";
 import AuthGuard from "@/components/AuthGuard";
 import Intro from "@/components/Intro";
 import Timelapse from "@/components/Timelapse";
+import dynamic from "next/dynamic";
 import Amt from "@/components/Amt";
 import DensityToggle, { useDensity } from "@/components/DensityToggle";
-import { IconChat, IconChevron } from "@/components/Icons";
+import { IconChat, IconChevron, IconPlay } from "@/components/Icons";
+
+const YearReview = dynamic(() => import("@/components/YearReview"), { ssr: false });
 
 function Outstanding({ series, opening, through }: { series: { month: number; billed: number; paid: number; opened: boolean }[]; opening: number; through: number }) {
   const pts = series.map((p) => ({ m: p.month, out: opening + p.billed - p.paid, shown: p.month <= through && p.opened }));
@@ -51,15 +54,19 @@ function CumulativeInner() {
   const [onlyOwing, setOnlyOwing] = useState(false);
   const [year, setYear] = useState(0);
   const [tick, setTick] = useState(0);
+  const [film, setFilm] = useState(false);
 
   useEffect(() => {
     const y = getActiveYear();
     setYear(y);
+    if (new URLSearchParams(window.location.search).get("review") === "1") setFilm(true);
     setThrough(new Date().getFullYear() === y ? new Date().getMonth() : 11);
     if (window.innerWidth < 860) setOnlyOwing(true); // a short list is more useful on a phone
+    const read = () => setYear(getActiveYear());
+    window.addEventListener(YEAR_EVENT, read);
     const bump = () => setTick((t) => t + 1);
     window.addEventListener(SYNC_EVENT, bump);
-    return () => window.removeEventListener(SYNC_EVENT, bump);
+    return () => { window.removeEventListener(SYNC_EVENT, bump); window.removeEventListener(YEAR_EVENT, read); };
   }, []);
 
   const cum = useMemo(() => (year ? loadCumulative(through, year) : null), [through, year, tick]);
@@ -123,6 +130,11 @@ function CumulativeInner() {
             <Outstanding series={cum.series} opening={t.broughtForward} through={through} />
           </section>
 
+          <section className="film-card mb-16" aria-labelledby="film-h">
+            <div><h2 className="h2" id="film-h">{year} in review</h2><p>The year as a short film, ending with a picture you can share.</p></div>
+            <button className="btn" onClick={() => setFilm(true)}><IconPlay /> Play</button>
+          </section>
+          {film && <YearReview year={year} onClose={() => setFilm(false)} />}
           <Timelapse through={through} />
 
           <section aria-labelledby="units">

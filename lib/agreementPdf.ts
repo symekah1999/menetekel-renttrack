@@ -29,7 +29,10 @@ function dotted(doc: jsPDF, x: number, y: number, w: number) {
   doc.setLineDashPattern([], 0);
 }
 
-export function buildTenancyAgreement(f: AgreementFields): jsPDF {
+/** Signatures drawn on the screen, as PNG data URLs. Anything missing prints as a line to sign by hand. */
+export interface AgreementSignatures { tenant?: string; caretaker?: string; management?: string; date?: string }
+
+export function buildTenancyAgreement(f: AgreementFields, sig: AgreementSignatures = {}): jsPDF {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210 - 2 * M;
   doc.setTextColor(20);
@@ -91,7 +94,7 @@ export function buildTenancyAgreement(f: AgreementFields): jsPDF {
   }
 
   // acceptance
-  need(70);
+  need(85);
   y += 3;
   const name = f.name.trim();
   if (name) {
@@ -108,20 +111,26 @@ export function buildTenancyAgreement(f: AgreementFields): jsPDF {
     y += 8;
   }
 
-  const sigLine = (label: string, note: string) => {
+  const sigLine = (label: string, note: string, value?: string, image = true) => {
+    if (value && image) y += 5; // room for the signature above its line
     doc.setFont("times", "bold"); doc.text(label, M, y);
     const x = M + doc.getTextWidth(label) + 2;
     dotted(doc, x, y, 62);
+    if (value && image) {
+      const p = doc.getImageProperties(value);
+      const h = Math.min(13, (58 * p.height) / p.width);
+      doc.addImage(value, "PNG", x + 2, y - h + 1, (h * p.width) / p.height, h);
+    } else if (value) { doc.setFont("times", "normal"); doc.text(value, x + 2, y - 0.8); }
     doc.setFont("times", "normal"); doc.text(note, x + 64, y);
     y += 10;
   };
-  sigLine("Signature", "(tenant)");
-  sigLine("Date", "(signature)");
+  sigLine("Signature", "(tenant)", sig.tenant);
+  sigLine("Date", "(signature)", sig.tenant ? sig.date : undefined, false);
   y += 2;
   doc.setFont("times", "bold"); doc.text("APPROVED", M, y); y += 9;
-  sigLine("Signature:", "(caretaker)");
-  sigLine("Signature:", "(Management)");
-  sigLine("Date", "");
+  sigLine("Signature:", "(caretaker)", sig.caretaker);
+  sigLine("Signature:", "(Management)", sig.management);
+  sigLine("Date", "", sig.caretaker || sig.management ? sig.date : undefined, false);
 
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
@@ -134,7 +143,7 @@ export function buildTenancyAgreement(f: AgreementFields): jsPDF {
 
 const safe = (s: string) => s.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
 
-export function downloadTenancyAgreementPdf(f: AgreementFields) {
-  const doc = buildTenancyAgreement(f);
-  doc.save(`Tenancy-agreement-${safe(f.room) || "unit"}${f.name ? "-" + safe(f.name) : ""}.pdf`);
+export function downloadTenancyAgreementPdf(f: AgreementFields, sig: AgreementSignatures = {}) {
+  const doc = buildTenancyAgreement(f, sig);
+  doc.save(`Tenancy-agreement-${sig.tenant ? "signed-" : ""}${safe(f.room) || "unit"}${f.name ? "-" + safe(f.name) : ""}.pdf`);
 }

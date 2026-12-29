@@ -66,7 +66,7 @@ function drawCover(
   doc.rect(px, py, pw, 2.2, "F");
   const cellW = (pw - labelW - 12 - gap * 6) / 7;
   const byKey = new Map(data.map((e) => [`${e.floor}|${e.unit}`, e]));
-  const tone = { paid: [76, 199, 154], part: [233, 166, 42], owe: [240, 133, 133], vacant: [109, 103, 144], none: [109, 103, 144] } as const;
+  const tone = { paid: [76, 199, 154], part: [233, 166, 42], due: [155, 132, 230], owe: [240, 133, 133], vacant: [109, 103, 144], none: [109, 103, 144] } as const;
   [...FLOORS].reverse().forEach((f, ri) => {
     const y = py + 9 + ri * rowH;
     doc.setFont("helvetica", "bold");

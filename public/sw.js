@@ -1,5 +1,5 @@
-const CACHE = "menetekel-v13";
-const PRECACHE = ["/", "/dashboard", "/tenants", "/collect", "/cumulative", "/reports", "/settings", "/login"];
+const CACHE = "menetekel-v14";
+const PRECACHE = ["/", "/dashboard", "/tenants", "/collect", "/cumulative", "/reports", "/outlook", "/settings", "/login"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

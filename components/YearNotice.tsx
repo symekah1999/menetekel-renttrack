@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { calendarYear, getActiveYear, setActiveYear } from "@/lib/store";
+import { YEAR_EVENT, calendarYear, getActiveYear, setActiveYear } from "@/lib/store";
 import { IconAlert } from "./Icons";
-
-export const YEAR_EVENT = "menetekel:year";
 
 /**
  * Shown when the page on screen is not on the current year, so a payment is

@@ -108,3 +108,16 @@ export const IconClock = (p: P) => (
 export const IconSparkle = (p: P) => (
   <svg {...base(p)}><path d="M12 3.5 13.8 10 20.5 12l-6.7 2-1.8 6.5L10.2 14 3.5 12l6.7-2Z" /></svg>
 );
+
+export const IconMore = (p: P) => (
+  <svg {...base(p)}><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg>
+);
+export const IconTelescope = (p: P) => (
+  <svg {...base(p)}><path d="M3 17.5 9 11l4 4 8-9" /><path d="M15 6h6v6" /><path d="M3 21h18" strokeDasharray="2 3" /></svg>
+);
+export const IconFilter = (p: P) => (
+  <svg {...base(p)}><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+);
+export const IconPen = (p: P) => (
+  <svg {...base(p)}><path d="m4 20 1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z" /></svg>
+);

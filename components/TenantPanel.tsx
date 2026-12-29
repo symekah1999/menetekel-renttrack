@@ -7,8 +7,11 @@ import { loadCumulative, earlierBalance } from "@/lib/cumulative";
 import {
   TenantDetails, cleanDetails, setTenantFrom, tenantHistory, validEmail, validPhone,
 } from "@/lib/tenants";
-import { IconAlert, IconCheck, IconX } from "./Icons";
+import { IconAlert, IconCheck, IconPen, IconX } from "./Icons";
 import { agreementFields } from "@/lib/agreement";
+import type { AgreementSignatures } from "@/lib/agreementPdf";
+import { nairobiDate } from "@/lib/ledger";
+import SignaturePad from "./SignaturePad";
 
 /** Side panel to fill in or change a unit's tenant, effective from a chosen month. */
 export default function TenantPanel({
@@ -57,9 +60,11 @@ export default function TenantPanel({
   // The old number would send M-Pesa prompts to the wrong person.
   const oldPhoneKept = changingPerson && !form.vacant && !!form.phone.trim() && form.phone.trim() === current.phone.trim();
 
+  const [signing, setSigning] = useState(false);
+  const [sigs, setSigs] = useState<AgreementSignatures>({});
   async function agreement() {
     const { downloadTenancyAgreementPdf } = await import("@/lib/agreementPdf");
-    downloadTenancyAgreementPdf(agreementFields(floor, unit, cleanDetails(form)));
+    downloadTenancyAgreementPdf(agreementFields(floor, unit, cleanDetails(form)), signing ? { ...sigs, date: nairobiDate() } : {});
   }
 
   function save(e: React.FormEvent) {
@@ -181,7 +186,22 @@ export default function TenantPanel({
             The Menetekel Apartments agreement as a PDF, with this tenant&apos;s name, ID, workplace, phone and room filled in.
             It uses what is typed above, so save first if you want the details kept. Anything left blank prints as a line to fill by hand.
           </p>
-          <button type="button" className="btn btn-line" onClick={agreement} disabled={form.vacant}>Download agreement (PDF)</button>
+          {signing && (
+            <div className="stack gap-12 mb-12">
+              <SignaturePad label="Tenant" onChange={(v) => setSigs((s) => ({ ...s, tenant: v }))} />
+              <SignaturePad label="Caretaker" onChange={(v) => setSigs((s) => ({ ...s, caretaker: v }))} />
+              <SignaturePad label="Management" onChange={(v) => setSigs((s) => ({ ...s, management: v }))} />
+              <p className="faint tiny">
+                Today&apos;s date is added beside each signature. Signatures go only into the PDF and are not saved in the app, so download it before closing and give the tenant a copy.
+              </p>
+            </div>
+          )}
+          <div className="row gap-8 wrap">
+            <button type="button" className={`btn ${signing ? "btn-primary" : "btn-line"}`} onClick={agreement} disabled={form.vacant || (signing && !sigs.tenant && !sigs.caretaker && !sigs.management)}>
+              {signing ? "Download signed agreement" : "Download agreement (PDF)"}
+            </button>
+            <button type="button" className="btn btn-line" disabled={form.vacant} onClick={() => { setSigning(!signing); setSigs({}); }}><IconPen /> {signing ? "Cancel signing" : "Sign on this screen"}</button>
+          </div>
         </section>
 
         <section className="card card-flat mt-16" aria-labelledby="th">

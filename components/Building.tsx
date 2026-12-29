@@ -26,6 +26,7 @@ export default function Building({
   hot,
   vtId,
   showLegend = true,
+  beforeDue = false,
 }: {
   rows: EffEntry[];
   billed: boolean;
@@ -38,6 +39,8 @@ export default function Building({
   /** The window about to grow into the unit panel (shared-element transition). */
   vtId?: string | null;
   showLegend?: boolean;
+  /** Until the due day has passed, unpaid units are "due", not "owing". */
+  beforeDue?: boolean;
 }) {
   // Start each month empty, then let the fills rise on the next frame.
   const [armed, setArmed] = useState(false);
@@ -50,7 +53,7 @@ export default function Building({
 
   const views = new Map<string, UnitView>();
   for (const e of rows) {
-    views.set(unitId(e.floor, e.unit), { entry: e, state: unitState(e, billed) });
+    views.set(unitId(e.floor, e.unit), { entry: e, state: unitState(e, billed, beforeDue) });
   }
 
   return (
@@ -88,7 +91,7 @@ export default function Building({
                 >
                   <span className="win-no">{shortUnit(u.label)}</span>
                   <span className="win-amt">
-                    {status === "owe" ? compact(st!.balance)
+                    {status === "owe" || status === "due" ? compact(st!.balance)
                       : status === "part" ? compact(st!.paid)
                       : status === "paid" ? "✓"
                       : ""}
@@ -103,7 +106,7 @@ export default function Building({
       {showLegend && <div className="legend" aria-hidden>
         <span className="l-paid"><i />Paid</span>
         <span className="l-part"><i />Part-paid (fills as rent arrives)</span>
-        <span className="l-owe"><i />Owing</span>
+        {beforeDue ? <span className="l-due"><i />Not due yet</span> : <span className="l-owe"><i />Owing</span>}
         <span className="l-vac"><i />Vacant</span>
       </div>}
     </div>

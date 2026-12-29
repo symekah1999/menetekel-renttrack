@@ -5,7 +5,7 @@
  * year-end pack and CSV files. Loaded only when a download is requested.
  */
 import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+import autoTable, { type RowInput } from "jspdf-autotable";
 import { MONTHS, PROPERTY } from "./config";
 import { header, footer, kpiBoxes, signatureBlock, tableTheme, NAVY, GREEN, RED, GREY, GOLD } from "./exportPdf";
 import type { MonthFacts, PeriodFacts } from "./reportData";
@@ -18,7 +18,7 @@ const R = (v: number | string) => ({ content: typeof v === "number" ? v.toLocale
 const ksh = (n: number) => `KSh ${Math.round(n).toLocaleString()}`;
 const STATUS: Record<UnitStatus, { label: string; color: [number, number, number] }> = {
   paid: { label: "PAID", color: GREEN }, part: { label: "PART-PAID", color: [168, 104, 10] },
-  owe: { label: "OWING", color: RED }, vacant: { label: "VACANT", color: GREY }, none: { label: "NOT OPENED", color: GREY },
+  due: { label: "DUE", color: NAVY }, owe: { label: "OWING", color: RED }, vacant: { label: "VACANT", color: GREY }, none: { label: "NOT OPENED", color: GREY },
 };
 
 function save(doc: jsPDF, name: string) { doc.save(name); }
@@ -200,6 +200,8 @@ export interface TenantStatementInput {
   phone: string;
   deposit: number;
   moveIn: string;
+  /** Owed (or paid ahead, if negative) by the same tenant when the year began. */
+  broughtForward?: number;
   lines: { month: number; rent: number; water: number; paid: number; receipts: string[] }[];
 }
 
@@ -208,16 +210,20 @@ export function downloadTenantStatementPdf(x: TenantStatementInput) {
   const doc = new jsPDF() as Doc;
   const first = x.lines[0]?.month ?? 0, last = x.lines[x.lines.length - 1]?.month ?? 0;
   header(doc, `Tenant statement — ${x.tenant || `Floor ${x.floor}, ${x.unit}`}`, `Floor ${x.floor}, ${x.unit} · ${MONTHS[first]} to ${MONTHS[last]} ${x.year}`);
-  let running = 0;
-  const body = x.lines.map((l) => {
+  const forward = x.broughtForward ?? 0;
+  let running = forward;
+  const body: RowInput[] = x.lines.map((l) => {
     const due = l.rent + l.water;
     running += due - l.paid;
     return [MONTHS[l.month], R(l.rent), R(l.water), R(due), R(l.paid), { content: running.toLocaleString(), styles: { halign: "right" as const, fontStyle: "bold" as const, textColor: running > 0 ? RED : GREEN } }, l.receipts.join(" ").slice(0, 32) || "—"];
   });
   const charged = x.lines.reduce((s, l) => s + l.rent + l.water, 0), paid = x.lines.reduce((s, l) => s + l.paid, 0);
+  if (forward !== 0) {
+    body.unshift([{ content: `Brought forward from ${x.year - 1}`, colSpan: 5 }, { content: forward.toLocaleString(), styles: { halign: "right" as const, fontStyle: "bold" as const, textColor: forward > 0 ? RED : GREEN } }, "—"]);
+  }
   let y = kpiBoxes(doc, 38, [
-    { label: "Charged", value: ksh(charged) },
-    { label: "Paid", value: ksh(paid), color: GREEN },
+    { label: forward > 0 ? `Charged + ${x.year - 1} balance` : "Charged", value: ksh(charged + Math.max(0, forward)) },
+    { label: forward < 0 ? `Paid + ${x.year - 1} credit` : "Paid", value: ksh(paid + Math.max(0, -forward)), color: GREEN },
     { label: running > 0 ? "Balance owed" : "Balance", value: ksh(Math.max(0, running)), color: running > 0 ? RED : GREEN },
     { label: "Deposit held", value: x.deposit ? ksh(x.deposit) : "Not recorded" },
   ]);

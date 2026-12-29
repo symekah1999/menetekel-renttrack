@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PROPERTY } from "@/lib/config";
-import { FIRST_YEAR, calendarYear, getActiveYear, setActiveYear, exportBackup, importBackup } from "@/lib/store";
+import { FIRST_YEAR, calendarYear, getActiveYear, switchYear, exportBackup, importBackup } from "@/lib/store";
 import { cloudConfigured } from "@/lib/supabase";
 import { getMyProfile, listProfiles, setApproved, pushAllLocal, Profile } from "@/lib/cloud";
 import { loadDemoData } from "@/lib/demo";
@@ -14,7 +14,6 @@ import Fold from "@/components/Fold";
 import Intro from "@/components/Intro";
 import ThemeSwitch from "@/components/ThemeSwitch";
 import CalmSwitch from "@/components/CalmSwitch";
-import { YEAR_EVENT } from "@/components/YearNotice";
 
 /** From the first year of records to next year. */
 const yearChoices = () => Array.from({ length: calendarYear() + 2 - FIRST_YEAR }, (_, i) => FIRST_YEAR + i);
@@ -52,9 +51,8 @@ function SettingsPageInner() {
   }
 
   function changeYear(y: number) {
-    setActiveYear(y);
+    switchYear(y);
     setYear(y);
-    window.dispatchEvent(new Event(YEAR_EVENT));
     setMsg(y === calendarYear()
       ? `Back to ${y}. The app moves to each new year by itself.`
       : `Now showing ${y}. Payments you record go into ${y} until you switch back.`);

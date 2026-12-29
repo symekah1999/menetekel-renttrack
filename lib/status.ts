@@ -1,6 +1,7 @@
+import { PROPERTY } from "./config";
 import { monthDue, EffEntry } from "./store";
 
-export type UnitStatus = "paid" | "part" | "owe" | "vacant" | "none";
+export type UnitStatus = "paid" | "part" | "due" | "owe" | "vacant" | "none";
 
 export interface UnitState {
   status: UnitStatus;
@@ -14,8 +15,10 @@ export interface UnitState {
 /**
  * One place that decides what colour a unit is. `billed` is false for months
  * nobody has opened yet, so they read as "not started" rather than "owing".
+ * `beforeDue` is for screens showing the current month: until the due day has
+ * passed, an unpaid unit is simply "due", not "owing". Reports never set it.
  */
-export function unitState(e: EffEntry, billed: boolean): UnitState {
+export function unitState(e: EffEntry, billed: boolean, beforeDue = false): UnitState {
   const due = monthDue(e);
   const paid = e.paid;
   const balance = due - paid;
@@ -25,12 +28,13 @@ export function unitState(e: EffEntry, billed: boolean): UnitState {
   if (paid > 0) {
     return { status: "part", due, paid, balance, fill: Math.max(8, Math.min(95, Math.round((paid / due) * 100))) };
   }
-  return { status: "owe", due, paid, balance, fill: 0 };
+  return { status: beforeDue ? "due" : "owe", due, paid, balance, fill: 0 };
 }
 
 export const STATUS_LABEL: Record<UnitStatus, string> = {
   paid: "Paid",
   part: "Part-paid",
+  due: `Due on the ${PROPERTY.dueDay}th`,
   owe: "Owing",
   vacant: "Vacant",
   none: "Not started",

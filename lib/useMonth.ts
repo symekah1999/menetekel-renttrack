@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Entry, EffEntry, Totals, applyLedger, computeTotals,
-  getActiveYear, hasMonthData, loadMonth, loadPayments,
+  YEAR_EVENT, getActiveYear, hasMonthData, loadMonth, loadPayments,
 } from "./store";
 import { SYNC_EVENT } from "./cloud";
 import type { Payment } from "./ledger";
@@ -30,7 +30,12 @@ export function useMonth(month: number): MonthView {
   const [tick, setTick] = useState(0);
   const [year, setYear] = useState<number | null>(null);
 
-  useEffect(() => { setYear(getActiveYear()); }, []);
+  useEffect(() => {
+    const read = () => setYear(getActiveYear());
+    read();
+    window.addEventListener(YEAR_EVENT, read);
+    return () => window.removeEventListener(YEAR_EVENT, read);
+  }, []);
   useEffect(() => {
     const bump = () => setTick((t) => t + 1);
     window.addEventListener(SYNC_EVENT, bump);

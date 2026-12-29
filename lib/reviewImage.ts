@@ -3,12 +3,14 @@
 import { FLOORS, MONTHS, unitsForFloor } from "./config";
 import type { EffEntry } from "./store";
 import type { MonthReview } from "./review";
+import type { YearReview } from "./yearReview";
+import type { MonthFacts } from "./reportData";
 import { unitState } from "./status";
 
 const W = 1080, H = 1350;
 const DISPLAY = '"Bricolage Grotesque Variable", "Segoe UI", sans-serif';
 const BODY = '"Figtree Variable", "Segoe UI", sans-serif';
-const COLORS = { paid: "#4cc79a", part: "#e9a62a", owe: "#f08585", vacant: "#6d6790", none: "#6d6790" };
+const COLORS = { paid: "#4cc79a", part: "#e9a62a", due: "#9b84e6", owe: "#f08585", vacant: "#6d6790", none: "#6d6790" };
 
 function round(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
@@ -150,4 +152,39 @@ export async function shareOrDownload(canvas: HTMLCanvasElement, filename: strin
   a.href = url; a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
   return "downloaded";
+}
+
+/** The year as one 1080x1350 picture: the total, a bar for each month and the highlights. */
+export function drawYearCard(canvas: HTMLCanvasElement, r: YearReview, facts: MonthFacts[], year: number): void {
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#5b3fa8"); bg.addColorStop(0.55, "#2a2056"); bg.addColorStop(1, "#14112a");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const say = (t: string, x: number, y: number, font: string, color = "#fff", max?: number) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(t, x, y, max); };
+  const soft = "rgba(255,255,255,0.75)";
+  say("MENETEKEL APARTMENTS", 80, 110, `700 30px ${BODY}`, soft);
+  say(`${year} in review`, 80, 195, `700 72px ${DISPLAY}`);
+  say("KSh", 80, 335, `600 40px ${BODY}`, soft);
+  say(r.collected.toLocaleString(), 170, 350, `700 140px ${DISPLAY}`, "#fff", W - 250);
+  say(`collected of KSh ${r.charged.toLocaleString()} charged  ·  ${r.rate}%`, 80, 418, `500 36px ${BODY}`, "rgba(255,255,255,0.9)", W - 160);
+
+  const top = 520, h = 380, bw = (W - 160) / 12, max = Math.max(1, ...facts.map((f) => f.charged));
+  facts.forEach((f, m) => {
+    const x = 80 + m * bw + 7, w = bw - 14;
+    const full = f.opened ? Math.max(10, (f.charged / max) * h) : 10;
+    ctx.fillStyle = "rgba(255,255,255,0.16)"; round(ctx, x, top + h - full, w, full, 9); ctx.fill();
+    if (f.opened && f.collected > 0) { const got = Math.min(full, Math.max(10, (f.collected / max) * h)); ctx.fillStyle = "#ffd98a"; round(ctx, x, top + h - got, w, got, 9); ctx.fill(); }
+    ctx.textAlign = "center";
+    say(MONTHS[m].slice(0, 3), x + w / 2, top + h + 42, `600 24px ${BODY}`, soft);
+    ctx.textAlign = "left";
+  });
+
+  const lines = [
+    r.best && r.months > 1 ? `Best month: ${MONTHS[r.best.month]}, ${r.best.rate}% collected` : "",
+    r.star ? `${r.star.count} tenant${r.star.count === 1 ? "" : "s"} paid on time every month` : "",
+    r.stillOwed > 0 ? `KSh ${r.stillOwed.toLocaleString()} still to come` : "Nothing left to collect",
+  ].filter(Boolean);
+  lines.forEach((t, i) => say(t, 80, 1055 + i * 62, `600 38px ${BODY}`, "#fff", W - 160));
+  say("Kept with RentTrack", 80, H - 60, `500 26px ${BODY}`, "rgba(255,255,255,0.6)");
 }

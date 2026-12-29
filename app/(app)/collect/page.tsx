@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { FLOORS, MONTHS, unitsForFloor } from "@/lib/config";
-import { Entry, saveMonth, blankMonth, getActiveYear, monthDue } from "@/lib/store";
+import { FLOORS, MONTHS, PROPERTY, unitsForFloor } from "@/lib/config";
+import { Entry, saveMonth, blankMonth, getActiveYear, monthDue, stepMonth, switchYear } from "@/lib/store";
 import { loadCumulative, earlierBalance } from "@/lib/cumulative";
+import { isBeforeDue } from "@/lib/due";
 import { useMonth } from "@/lib/useMonth";
 import { unitState, STATUS_LABEL } from "@/lib/status";
 import { parseMpesaCsv, autoMatch, MpesaTxn } from "@/lib/mpesa";
@@ -75,10 +76,19 @@ function CollectInner() {
     mv.reload();
   }
 
+  const beforeDue = mv.loaded && isBeforeDue(mv.year, month, PROPERTY.dueDay);
   const states = useMemo(
-    () => mv.eff.map((e) => ({ e, s: unitState(e, mv.billed) })),
-    [mv.eff, mv.billed]
+    () => mv.eff.map((e) => ({ e, s: unitState(e, mv.billed, beforeDue) })),
+    [mv.eff, mv.billed, beforeDue]
   );
+  const back = mv.loaded ? stepMonth(mv.year, month, -1) : null;
+  const next = mv.loaded ? stepMonth(mv.year, month, 1) : null;
+  function go(to: { year: number; month: number } | null) {
+    if (!to) return;
+    if (to.year !== mv.year) switchYear(to.year);
+    setMonth(to.month);
+    setOpen(null);
+  }
   const floorStates = states.filter(({ e }) => e.floor === floor);
   const openState = open ? states.find(({ e }) => e.floor === open.floor && e.unit === open.unit) : null;
 
@@ -206,11 +216,11 @@ function CollectInner() {
 
       <div className="toolbar">
         <div className="row gap-8">
-          <button className="btn btn-line btn-icon" aria-label="Previous month" disabled={month === 0} onClick={() => setMonth(month - 1)}><IconChevron dir="left" /></button>
+          <button className="btn btn-line btn-icon" aria-label="Previous month" disabled={!back} onClick={() => go(back)}><IconChevron dir="left" /></button>
           <select className="select" style={{ width: 190 }} aria-label="Month" value={month} onChange={(e) => setMonth(+e.target.value)}>
             {MONTHS.map((m, i) => <option key={m} value={i}>{m} {mv.year || ""}</option>)}
           </select>
-          <button className="btn btn-line btn-icon" aria-label="Next month" disabled={month === 11} onClick={() => setMonth(month + 1)}><IconChevron /></button>
+          <button className="btn btn-line btn-icon" aria-label="Next month" disabled={!next} onClick={() => go(next)}><IconChevron /></button>
         </div>
         <div className="seg" role="group" aria-label="Floor">
           {FLOORS.map((f) => {
@@ -285,7 +295,7 @@ function CollectInner() {
                       </td>
                       <td className="right num strong">{s.due > 0 ? s.due.toLocaleString() : "—"}</td>
                       <td className="right num ok strong">{s.paid > 0 ? s.paid.toLocaleString() : "—"}</td>
-                      <td className={`right num strong ${s.balance > 0 ? "owe" : "ok"}`}>
+                      <td className={`right num strong ${s.balance > 0 ? (beforeDue ? "" : "owe") : "ok"}`}>
                         {e.vacant ? "—" : s.balance > 0 ? s.balance.toLocaleString() : s.balance < 0 ? `Over ${(-s.balance).toLocaleString()}` : "—"}
                       </td>
                       <td><span className={`pill pill-${s.status}`}>{STATUS_LABEL[s.status]}</span></td>
@@ -314,7 +324,7 @@ function CollectInner() {
                     {STATUS_LABEL[s.status]}{!e.vacant && s.paid > 0 ? (s.status === "paid" ? ` · ${s.paid.toLocaleString()}` : ` · ${s.paid.toLocaleString()} so far`) : ""}
                   </span>
                 </span>
-                <span className={`bal ${s.balance > 0 ? "owe" : "ok"}`}>
+                <span className={`bal ${s.balance > 0 ? (beforeDue ? "" : "owe") : "ok"}`}>
                   {e.vacant ? "—" : s.balance > 0 ? s.balance.toLocaleString() : s.balance < 0 ? `+${(-s.balance).toLocaleString()}` : "✓"}
                 </span>
                 <IconChevron aria-hidden />
@@ -325,8 +335,8 @@ function CollectInner() {
           <dl className="sumbar">
             <div><dt>Due this month</dt><dd><Amt n={floorTotals.due} /></dd></div>
             <div><dt>Collected</dt><dd className="ok"><Amt n={floorTotals.paid} /></dd></div>
-            <div><dt>Outstanding</dt><dd className={floorTotals.balance > 0 ? "owe" : "ok"}><Amt n={Math.max(floorTotals.balance, 0)} /></dd></div>
-            <div><dt>Rate</dt><dd className={floorTotals.rate >= 80 ? "ok" : "owe"}>{floorTotals.rate}%</dd></div>
+            <div><dt>Outstanding</dt><dd className={floorTotals.balance > 0 ? (beforeDue ? "" : "owe") : "ok"}><Amt n={Math.max(floorTotals.balance, 0)} /></dd></div>
+            <div><dt>Rate</dt><dd className={floorTotals.rate >= 80 ? "ok" : beforeDue ? "" : "owe"}>{floorTotals.rate}%</dd></div>
             <div><dt>Units clear</dt><dd>{floorTotals.clear}/{total}</dd></div>
           </dl>
 

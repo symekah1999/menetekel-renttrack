@@ -51,7 +51,7 @@ export function useCountUp(target: number, calm: boolean, ms = 900): number {
     let raf = 0;
     const t0 = performance.now();
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / ms);
+      const k = Math.max(0, Math.min(1, (t - t0) / ms)); // a frame can be stamped just before t0
       const eased = 1 - Math.pow(1 - k, 3);
       const v = Math.round(start + (target - start) * eased);
       from.current = v;

@@ -143,6 +143,23 @@ export function openingBalances(year = getActiveYear()): Map<string, number> {
   return out;
 }
 
+/**
+ * What one tenant owed when `year` began, counting back only while the same
+ * person was in the unit, so a statement never carries someone else's debt.
+ */
+export function sameTenantBalance(year: number, floor: number, unit: string, tenant: string): number {
+  const name = tenant.trim().toLowerCase();
+  let sum = 0;
+  for (let i = year * 12 - 1; i >= FIRST_YEAR * 12; i--) {
+    const y = Math.floor(i / 12), m = i % 12;
+    if (!hasMonthData(m, y)) continue;
+    const e = loadMonthEffective(m, y).find((r) => r.floor === floor && r.unit === unit);
+    if (!e || e.vacant || e.tenant.trim().toLowerCase() !== name) break;
+    sum += unitState(e, true).balance;
+  }
+  return sum;
+}
+
 /** Read the active year's saved months and build the cumulative view. */
 export function loadCumulative(through: number, year = getActiveYear()): Cumulative {
   const months = Array.from({ length: 12 }, (_, m) =>

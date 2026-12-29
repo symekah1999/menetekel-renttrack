@@ -86,6 +86,25 @@ export function setActiveYear(y: number, now: Date = new Date()): void {
   }
 }
 
+/** Fired when the year being worked on changes. */
+export const YEAR_EVENT = "menetekel:year";
+
+/** The month before or after, crossing 1 January. Null at either end of the records. */
+export function stepMonth(year: number, month: number, by: 1 | -1, now: Date = new Date()): { year: number; month: number } | null {
+  const i = year * 12 + month + by;
+  const y = Math.floor(i / 12), m = i % 12;
+  if (y === year) return { year: y, month: m };
+  if (y < FIRST_YEAR || y > calendarYear(now)) return null;
+  if (y < year && !Array.from({ length: 12 }, (_, k) => k).some((k) => hasMonthData(k, y))) return null;
+  return { year: y, month: m };
+}
+
+/** Work on another year, and tell every open part of the page. */
+export function switchYear(y: number): void {
+  setActiveYear(y);
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(YEAR_EVENT));
+}
+
 /** Every year with records to keep in step with the cloud, so old balances are never missed. */
 export function recordYears(now: Date = new Date()): number[] {
   const last = Math.max(calendarYear(now), getActiveYear(now));

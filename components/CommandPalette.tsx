@@ -6,7 +6,7 @@ import { FLOORS, unitsForFloor } from "@/lib/config";
 import { getActiveYear } from "@/lib/store";
 import { tenantsAsOf, unitId } from "@/lib/tenants";
 import { PaletteItem, rankItems } from "@/lib/search";
-import { IconActivity, IconChart, IconCoins, IconGear, IconGrid, IconLayers, IconSearch, IconSparkle, IconUsers, IconBuilding } from "./Icons";
+import { IconActivity, IconChart, IconCoins, IconGear, IconGrid, IconLayers, IconSearch, IconSparkle, IconUsers, IconBuilding, IconTelescope } from "./Icons";
 
 const PAGES: PaletteItem[] = [
   { id: "p-dashboard", kind: "page", title: "Dashboard", hint: "The building this month", href: "/dashboard", keywords: "home building" },
@@ -14,12 +14,14 @@ const PAGES: PaletteItem[] = [
   { id: "p-collect", kind: "page", title: "Collect rent", hint: "Payments, unit by unit", href: "/collect", keywords: "pay mpesa" },
   { id: "p-activity", kind: "page", title: "Activity", hint: "Every payment as it lands", href: "/activity", keywords: "feed history payments" },
   { id: "p-cumulative", kind: "page", title: "Cumulative", hint: "Running totals for the year", href: "/cumulative", keywords: "arrears outstanding year" },
+  { id: "p-outlook", kind: "page", title: "Outlook", hint: "Forecast, checks and what-ifs", href: "/outlook", keywords: "predict late simulator raise rent leak" },
   { id: "p-reports", kind: "page", title: "Reports", hint: "Monthly reports and downloads", href: "/reports", keywords: "pdf excel download" },
   { id: "p-settings", kind: "page", title: "Settings", hint: "Team, backup and rents", href: "/settings", keywords: "account sign out theme" },
 ];
 
 const ACTIONS: PaletteItem[] = [
   { id: "a-review", kind: "action", title: "Month in review", hint: "This month's recap and shareable picture", href: "/dashboard?review=1", keywords: "recap summary share whatsapp" },
+  { id: "a-year", kind: "action", title: "Year in review", hint: "The year as a short film, with a picture to share", href: "/cumulative?review=1", keywords: "recap film annual summary" },
   { id: "a-lapse", kind: "action", title: "Watch the year", hint: "Timelapse of every month", href: "/cumulative#lapse-h", keywords: "timelapse" },
   { id: "a-rents", kind: "action", title: "Change a rent", hint: "Settings, Rents", href: "/settings", keywords: "price rent edit" },
   { id: "a-backup", kind: "action", title: "Export a backup", hint: "Settings, Backup and restore", href: "/settings", keywords: "download restore" },
@@ -28,7 +30,7 @@ const ACTIONS: PaletteItem[] = [
 
 const ICON = {
   "/dashboard": IconGrid, "/tenants": IconUsers, "/collect": IconCoins, "/activity": IconActivity,
-  "/cumulative": IconLayers, "/reports": IconChart, "/settings": IconGear,
+  "/cumulative": IconLayers, "/reports": IconChart, "/outlook": IconTelescope, "/settings": IconGear,
 } as Record<string, typeof IconGrid>;
 
 /** Search anything: pages, actions, every unit and its tenant. Arrow keys to move, Enter to open. */

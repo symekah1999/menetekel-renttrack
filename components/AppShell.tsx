@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getSupabase, cloudConfigured } from "@/lib/supabase";
-import { IconBuilding, IconCoins, IconChart, IconGear, IconLayers, IconGrid, IconUsers, IconChevron, IconSearch, IconActivity } from "./Icons";
+import { IconBuilding, IconCoins, IconChart, IconGear, IconLayers, IconGrid, IconUsers, IconChevron, IconSearch, IconActivity, IconMore, IconTelescope } from "./Icons";
 
 // Loaded only when first opened, so it costs nothing on page load.
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
@@ -16,11 +16,15 @@ const LINKS = [
   { href: "/dashboard", label: "Dashboard", Icon: IconGrid, hint: "The building this month" },
   { href: "/tenants", label: "Tenants", Icon: IconUsers, hint: "Profiles, unit by unit" },
   { href: "/collect", label: "Collect rent", Icon: IconCoins, hint: "Payments, unit by unit" },
-  { href: "/activity", label: "Activity", Icon: IconActivity, hint: "Every payment as it lands", wideOnly: true },
+  { href: "/activity", label: "Activity", Icon: IconActivity, hint: "Every payment as it lands" },
   { href: "/cumulative", label: "Cumulative", Icon: IconLayers, hint: "Running totals for the year" },
+  { href: "/outlook", label: "Outlook", Icon: IconTelescope, hint: "Forecast, checks and what-ifs" },
   { href: "/reports", label: "Reports", Icon: IconChart, hint: "Monthly reports and downloads" },
   { href: "/settings", label: "Settings", Icon: IconGear, hint: "Team, backup and rents" },
 ];
+
+/** Phones get four places and a More button, with Collect in the middle where the thumb is. */
+const PHONE = ["/dashboard", "/tenants", "/collect", "/reports"];
 
 /**
  * The signed-in app: a side panel on wide screens, a top strip and a tab bar
@@ -50,6 +54,13 @@ function useIndicator(path: string, deps: unknown[]) {
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!more) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setMore(false); };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [more]);
   const [palette, setPalette] = useState(false);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   const openPalette = useCallback(() => { setPaletteLoaded(true); setPalette(true); }, []);
@@ -162,14 +173,31 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <nav className="tabbar" aria-label="Main" ref={tabs.box as React.RefObject<HTMLElement>}>
         <span className="tab-pill" aria-hidden style={tabs.style} />
-        {LINKS.filter((l) => !("wideOnly" in l)).map(({ href, label, Icon }) => (
-          <Link key={href} href={href} className="tab" aria-current={current(href) ? "page" : undefined}>
-            <Icon />
+        {LINKS.filter((l) => PHONE.includes(l.href)).sort((a, b) => PHONE.indexOf(a.href) - PHONE.indexOf(b.href)).map(({ href, label, Icon }) => (
+          <Link key={href} href={href} className={`tab ${href === "/collect" ? "tab-main" : ""}`} aria-current={current(href) ? "page" : undefined}>
+            {href === "/collect" ? <span className="tab-disc"><Icon /></span> : <Icon />}
             {label.split(" ")[0]}
           </Link>
         ))}
+        <button type="button" className="tab" aria-expanded={more} aria-haspopup="dialog" onClick={() => setMore(true)}
+          aria-current={LINKS.some((l) => !PHONE.includes(l.href) && current(l.href)) ? "page" : undefined}>
+          <IconMore />More
+        </button>
       </nav>
 
+      {more && (
+        <>
+          <div className="backdrop" onClick={() => setMore(false)} />
+          <div className="sheet more-sheet" role="dialog" aria-modal="true" aria-label="More pages">
+            {LINKS.filter((l) => !PHONE.includes(l.href)).map(({ href, label, Icon, hint }, i) => (
+              <Link key={href} href={href} className="more-link" autoFocus={i === 0} aria-current={current(href) ? "page" : undefined} onClick={() => setMore(false)}>
+                <Icon /><span><b>{label}</b><span className="muted small">{hint}</span></span>
+              </Link>
+            ))}
+            <button type="button" className="btn btn-line" onClick={() => setMore(false)}>Close</button>
+          </div>
+        </>
+      )}
       {paletteLoaded && <CommandPalette open={palette} onClose={() => setPalette(false)} />}
     </div>
   );

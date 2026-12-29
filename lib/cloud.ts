@@ -216,6 +216,25 @@ export async function pullPayments(years: number[]): Promise<void> {
   notify();
 }
 
+/** Quick check for payments added elsewhere since the newest one here. Adds to the local copy, never removes. */
+export async function pullNewPayments(year: number): Promise<void> {
+  const sb = getSupabase();
+  if (!sb) return;
+  const here = loadPayments(year);
+  const newest = here.reduce((t, p) => (p.synced !== false && p.createdAt > t ? p.createdAt : t), "");
+  // Look back a little further, in case another phone's clock is behind.
+  const since = newest ? new Date(new Date(newest).getTime() - 15 * 60_000).toISOString() : "1970-01-01T00:00:00Z";
+  const { data, error } = await sb.from("payments").select("*").eq("year", year).gt("created_at", since).order("created_at", { ascending: true }).limit(1000);
+  if (error || !data) return;
+  const now = loadPayments(year);
+  const ids = new Set(now.filter((p) => p.synced !== false).map((p) => p.id));
+  const fresh = data.map(fromRow).filter((p) => !ids.has(p.id));
+  if (fresh.length === 0) return;
+  const freshIds = new Set(fresh.map((p) => p.id));
+  savePayments(year, [...now.filter((p) => !freshIds.has(p.id)), ...fresh.map((p) => ({ ...p, synced: true }))].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
+  notify();
+}
+
 /** Upload one ledger row. Safe to repeat: the row id makes it idempotent. */
 export async function pushPayment(p: Payment): Promise<boolean> {
   const sb = getSupabase();
