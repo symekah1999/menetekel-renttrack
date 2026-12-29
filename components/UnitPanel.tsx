@@ -9,7 +9,9 @@ import {
 } from "@/lib/ledger";
 import { UnitState, STATUS_LABEL } from "@/lib/status";
 import { addPayment } from "@/lib/cloud";
-import { IconChat, IconPhone, IconReceipt, IconUndo, IconX, IconPlus, IconCheck, IconAlert } from "./Icons";
+import ReceiptSlip from "./ReceiptSlip";
+import UnitBadge from "./UnitBadge";
+import { IconChevron, IconChat, IconPhone, IconReceipt, IconUndo, IconX, IconPlus, IconCheck, IconAlert } from "./Icons";
 
 export interface StkState {
   unit: string;
@@ -72,6 +74,17 @@ export default function UnitPanel({
     if (autoPrompt) document.getElementById("prompt-amount")?.focus();
   }, [autoPrompt]);
 
+  // Which slip is unrolled. A payment that arrives while the panel is open unrolls by itself.
+  const [slip, setSlip] = useState<string | null>(null);
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const before = known.current;
+    known.current = new Set(payments.map((p) => p.id));
+    if (!before) return;
+    const fresh = payments.find((p) => !before.has(p.id) && p.source !== "reversal");
+    if (fresh) setSlip(fresh.id);
+  }, [payments]);
+
   const reversed = reversedIds(payments);
   const waiting = stk !== null && stk.unit === entry.unit && (stk.phase === "sending" || stk.phase === "waiting");
   const busyElsewhere = stk !== null && stk.unit !== entry.unit && (stk.phase === "sending" || stk.phase === "waiting");
@@ -111,7 +124,8 @@ export default function UnitPanel({
       <div className="backdrop" onClick={onClose} />
       <aside className="sheet" role="dialog" aria-modal="true" aria-labelledby="panel-title">
         <div className="sheet-head">
-          <div>
+          <UnitBadge floor={entry.floor} status={state.status} size={56} />
+          <div className="grow">
             <h2 className="h2" id="panel-title">Floor {entry.floor}, {entry.unit}</h2>
             <p className="muted small">
               {entry.tenant || (entry.vacant ? "Vacant" : "No tenant name yet")} · {MONTHS[month]} {year}
@@ -120,7 +134,7 @@ export default function UnitPanel({
           <button ref={closeRef} className="btn btn-line btn-icon" onClick={onClose} aria-label="Close"><IconX /></button>
         </div>
 
-        <div className="card card-flat mb-16">
+        <div className="card card-flat balance mb-16">
           <div className="row between">
             <span className={`pill pill-${state.status}`}>{STATUS_LABEL[state.status]}</span>
             <span className="faint small">Rent {entry.rent.toLocaleString()}{entry.water ? ` + water ${entry.water.toLocaleString()}` : ""}</span>
@@ -156,7 +170,7 @@ export default function UnitPanel({
                     <input id="prompt-amount" className="input" inputMode="numeric" value={promptAmt}
                       onChange={(e) => setPromptAmt(e.target.value.replace(/\D/g, ""))} />
                   </label>
-                  <button className="btn btn-primary" style={{ alignSelf: "flex-end" }}
+                  <button className="btn btn-primary btn-pay" style={{ alignSelf: "flex-end" }}
                     disabled={waiting || busyElsewhere || !Number(promptAmt)}
                     onClick={() => onPrompt(Math.round(Number(promptAmt)))}>
                     <IconPhone /> Send to {entry.phone}
@@ -199,7 +213,7 @@ export default function UnitPanel({
               </label>
             </div>
             {err && <div className="banner banner-bad" role="alert" style={{ marginBottom: 0 }}><IconAlert /><span>{err}</span></div>}
-            <button className="btn btn-soft" type="submit"><IconPlus /> Add payment</button>
+            <button className="btn btn-soft btn-pay" type="submit"><IconPlus /> Add payment</button>
           </form>
         </section>
 
@@ -213,6 +227,8 @@ export default function UnitPanel({
                 const isReversed = reversed.has(p.id);
                 return (
                   <div key={p.id} className={`pay-row ${isReversed ? "is-reversed" : ""}`}>
+                    <button type="button" className="stub-open" aria-expanded={slip === p.id} aria-label={`${slip === p.id ? "Close" : "Show"} the slip for KSh ${Math.abs(p.amount).toLocaleString()}, ${p.paidOn}`}
+                      onClick={() => setSlip(slip === p.id ? null : p.id)}><IconChevron aria-hidden /></button>
                     <div>
                       <div className="strong small">
                         {SOURCE_LABEL[p.source]}{p.receipt ? ` · ${p.receipt}` : ""}
@@ -227,6 +243,16 @@ export default function UnitPanel({
                       <button className="btn btn-sm btn-line" style={{ gridColumn: "1 / -1", justifySelf: "start", marginTop: 6 }} onClick={() => reverse(p)}>
                         <IconUndo /> Reverse
                       </button>
+                    )}
+                    {slip === p.id && (
+                      <ReceiptSlip amount={p.amount}
+                        stamp={isReversed || p.source === "reversal" ? "reversed" : state.balance <= 0 ? "paid" : "part"}
+                        rows={[
+                          ["Received from", entry.tenant], ["For", `Floor ${entry.floor}, ${entry.unit}, ${MONTHS[month]} ${year}`],
+                          ["How", SOURCE_LABEL[p.source]], ["M-Pesa receipt", p.receipt], ["Date", p.paidOn], ["Note", p.note ?? ""],
+                        ]}
+                        foot={isReversed || p.source === "reversal" ? "This payment was taken back and does not count."
+                          : state.balance > 0 ? `KSh ${state.balance.toLocaleString()} left to pay for ${MONTHS[month]}.` : `${MONTHS[month]} is fully paid.`} />
                     )}
                   </div>
                 );

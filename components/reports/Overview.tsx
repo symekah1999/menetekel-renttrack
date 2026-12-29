@@ -8,6 +8,7 @@ import { expenseTotals } from "@/lib/expenses";
 import { ageDebts } from "@/lib/ageing";
 import { STATUS_LABEL } from "@/lib/status";
 import { ReportData, Period, PeriodKind, makePeriod, periodMonths, previousPeriod } from "./data";
+import OccupancyBlock from "./OccupancyBlock";
 import { IconDownload, IconChevron } from "@/components/Icons";
 
 const ksh = (n: number) => `KSh ${Math.round(n).toLocaleString()}`;
@@ -20,6 +21,20 @@ function Delta({ now, before, good = "up", money = true }: { now: number; before
     <span className={`delta ${better ? "good" : "bad"}`} title="Compared with the previous period">
       {c.dir === "up" ? "▲" : "▼"} {money ? Math.abs(c.diff).toLocaleString() : `${Math.abs(c.diff)} pts`}
     </span>
+  );
+}
+
+/** One column with a lit front, a shaded side and a bright top. */
+function Column({ x, top, bottom, w, kind }: { x: number; top: number; bottom: number; w: number; kind: "paid" | "owed" }) {
+  if (bottom - top < 0.5) return null;
+  const d = 6, r = x + w;
+  return (
+    <g className={`col ${kind}`}>
+      <path className="col-side" d={`M${r} ${top}l${d}-${d * 0.7}V${bottom - d * 0.7}L${r} ${bottom}Z`} />
+      <path className="col-top" d={`M${x} ${top}l${d}-${d * 0.7}h${w}l-${d} ${d * 0.7}Z`} />
+      <rect className="col-front" x={x} y={top} width={w} height={bottom - top} />
+      <path className="col-shine" d={`M${x + w * 0.2} ${top + 2}V${Math.max(top + 2, bottom - 2)}`} />
+    </g>
   );
 }
 
@@ -43,8 +58,9 @@ function TrendChart({ facts, sel, onPick }: { facts: MonthFacts[]; sel: number[]
               <rect x={P + i * bw} y={P} width={bw} height={H - P * 2} className="hit" />
               {f.opened ? (
                 <>
-                  <rect x={x} y={y(f.collected)} width={w} height={H - P - y(f.collected)} rx="3" className="paid" />
-                  <rect x={x} y={y(f.collected + f.outstanding)} width={w} height={y(f.collected) - y(f.collected + f.outstanding)} rx="3" className="owed" />
+                  <ellipse cx={x + w / 2 + 3} cy={H - P + 1} rx={w * 0.72} ry="4" className="col-glow" />
+                  <Column x={x} top={y(f.collected)} bottom={H - P} w={w} kind="paid" />
+                  <Column x={x} top={y(f.collected + f.outstanding)} bottom={y(f.collected)} w={w} kind="owed" />
                 </>
               ) : <rect x={x} y={H - P - 3} width={w} height={3} rx="1.5" className="none" />}
               <text x={P + i * bw + bw / 2} y={H - 10} className="lbl">{MONTHS[i].slice(0, 3)}</text>
@@ -72,6 +88,7 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
   const spent = expenseTotals(d.expenses, months);
   const spentBefore = prev ? expenseTotals(d.expenses, periodMonths(prev)).total : null;
   const single = months.length === 1 ? d.facts[months[0]] : null;
+  const lastOpen = [...months].reverse().map((m) => d.facts[m]).find((f) => f.opened);
   const label = period.kind === "month" ? `${MONTHS[period.from]} ${d.year}`
     : period.kind === "quarter" ? `Q${Math.floor(period.from / 3) + 1} ${d.year}`
     : period.kind === "ytd" ? `January to ${MONTHS[period.to]} ${d.year}` : `${MONTHS[period.from]} to ${MONTHS[period.to]} ${d.year}`;
@@ -142,10 +159,18 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
           </dl>
           {before === null && <p className="faint small mb-16">There is no earlier period of the same length in {d.year} to compare with.</p>}
 
-          <section className="card mb-16" aria-labelledby="trend-h">
-            <h3 className="h2 mb-4" id="trend-h">The year so far</h3>
-            <TrendChart facts={d.facts} sel={months} onPick={(m) => setPeriod(makePeriod("month", m))} />
-          </section>
+          <div className="trend-row mb-16">
+            <section className="card" aria-labelledby="trend-h">
+              <h3 className="h2 mb-4" id="trend-h">The year so far</h3>
+              <TrendChart facts={d.facts} sel={months} onPick={(m) => setPeriod(makePeriod("month", m))} />
+            </section>
+            {lastOpen && (
+              <section className="card" aria-labelledby="occ-h">
+                <h3 className="h2 mb-4" id="occ-h">Occupancy</h3>
+                <OccupancyBlock key={lastOpen.month} facts={lastOpen} label={`${MONTHS[lastOpen.month]} ${d.year}`} />
+              </section>
+            )}
+          </div>
 
           <div className="rgrid mb-16">
             <section className="card" aria-labelledby="timing-h">

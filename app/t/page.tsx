@@ -45,7 +45,7 @@ export default function TenantPage() {
         : !v ? <p className="muted" role="status">Opening your page…</p> : (
           <>
             <h1 className="h1 mb-4">Hello {v.name}</h1><p className="muted mb-16">Floor {v.floor}, {v.unit}</p>
-            <section className={`hero-card mb-16`} aria-label="Your balance" style={{ display: "block" }}>
+            <section className={`hero-card balance-hero mb-16`} aria-label="Your balance" style={{ display: "block" }}>
               <p className="hero-sub">{v.owed > 0 ? "You owe" : v.owed < 0 ? "You are ahead by" : "Fully paid"}</p>
               <div className="display-num"><small>KSh</small>{n(v.owed)}</div>
               {v.owed <= 0 && <p className="hero-sub">Thank you.</p>}
@@ -56,7 +56,7 @@ export default function TenantPage() {
                 <h2 className="h2 mb-8">Pay with M-Pesa</h2>
                 <p className="muted small mb-12">A prompt comes to the phone number the management has for you. Enter your PIN there, never on this page.</p>
                 <div className="row gap-8"><label className="field grow"><span>Amount (KSh)</span><input className="input" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} /></label>
-                  <button className="btn btn-primary" style={{ alignSelf: "flex-end" }} disabled={busy || !(Number(amount) > 0)}><IconPhone /> Pay</button></div>
+                  <button className="btn btn-primary btn-pay" style={{ alignSelf: "flex-end" }} disabled={busy || !(Number(amount) > 0)}><IconPhone /> Pay</button></div>
               </form>
             )}
             <section className="card mb-16"><h2 className="h2 mb-8">Month by month</h2>
@@ -64,7 +64,7 @@ export default function TenantPage() {
                 <details key={m.label} className="set-row" style={{ display: "block" }}>
                   <summary className="row between" style={{ cursor: "pointer", minHeight: 44 }}><span className="strong">{m.label}</span><span className={m.balance > 0 ? "owe strong" : "ok strong"}>{m.balance > 0 ? `${n(m.balance)} to pay` : m.balance < 0 ? `${n(m.balance)} ahead` : "Paid"}</span></summary>
                   <p className="small muted">Rent {n(m.rent)}{m.water ? `, water and other charges ${n(m.water)}` : ""}. Paid {n(m.paid)}.</p>
-                  {m.receipts.map((r, i) => <p className="small" key={i}>{r.on}: KSh {n(r.amount)}{r.receipt ? ` · ${r.receipt}` : ""}</p>)}
+                  {m.receipts.map((r, i) => <p className="stub-line" key={i}><span>{r.on}{r.receipt ? <small>{r.receipt}</small> : null}</span><b>KSh {n(r.amount)}</b></p>)}
                 </details>
               ))}
             </section>

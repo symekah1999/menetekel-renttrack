@@ -9,6 +9,8 @@ import { ActivityFilter, buildActivity } from "@/lib/activity";
 import type { Payment } from "@/lib/ledger";
 import Changes from "@/components/Changes";
 import AuthGuard from "@/components/AuthGuard";
+import { useCalm } from "@/lib/motion";
+import { useGlide } from "@/lib/glide";
 import Intro from "@/components/Intro";
 import Amt from "@/components/Amt";
 import { IconPhone, IconReceipt, IconUndo, IconUpload, IconChevron } from "@/components/Icons";
@@ -63,6 +65,8 @@ function ActivityInner() {
   }, [year, tick]);
 
   const days = useMemo(() => buildActivity(payments, tenantOf, filter, q), [payments, tenantOf, filter, q]);
+  const calm = useCalm();
+  const feed = useGlide<HTMLDivElement>(`${filter}|${q}`, calm);
   const count = days.reduce((n, d) => n + d.items.length, 0);
   const total = days.reduce((n, d) => n + d.total, 0);
 
@@ -100,7 +104,7 @@ function ActivityInner() {
           </p>
         </div>
       ) : (
-        <div className="feed">
+        <div className="feed" ref={feed}>
           {days.slice(0, limit).map((d) => (
             <section key={d.key} className="feed-day" aria-label={d.label}>
               <header className="feed-head">

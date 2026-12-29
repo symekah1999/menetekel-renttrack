@@ -12,6 +12,7 @@ import { useMonth } from "@/lib/useMonth";
 import { unitState, STATUS_LABEL } from "@/lib/status";
 import { loadCumulative, earlierBalance } from "@/lib/cumulative";
 import AuthGuard from "@/components/AuthGuard";
+import UnitBadge from "@/components/UnitBadge";
 import { unitId } from "@/components/Building";
 import RateRing from "@/components/RateRing";
 import { dueState, isBeforeDue } from "@/lib/due";
@@ -108,7 +109,7 @@ function DashboardPage() {
             <IconChevron />
           </button>
         </div>
-        <Link href="/collect" className="btn btn-primary"><IconCoins /> <span className="hide-sm">Collect rent</span><span className="show-sm">Collect</span></Link>
+        <Link href="/collect" className="btn btn-primary btn-pay"><IconCoins /> <span className="hide-sm">Collect rent</span><span className="show-sm">Collect</span></Link>
       </div>
 
       <section className={`hero-card ${mv.billed ? "" : "is-empty"}`} aria-label="Collection this month">
@@ -153,15 +154,16 @@ function DashboardPage() {
         <aside className={`card side-card ${sel ? "vt-target" : ""}`} aria-live="polite">
           {sel ? (
             <>
-              <div className="row between gap-8 mb-12">
-                <div>
+              <div className="row between gap-12 mb-12">
+                <UnitBadge floor={sel.e.floor} status={sel.s.status} size={56} />
+                <div className="grow">
                   <h2 className="h2">Floor {sel.e.floor}, {sel.e.unit}</h2>
                   <p className="muted small">{sel.e.tenant || (sel.e.vacant ? "Vacant" : "No tenant name yet")}</p>
                 </div>
                 <button className="btn btn-line btn-icon" aria-label="Close unit" onClick={() => setSelected(null)}><IconX /></button>
               </div>
               <span className={`pill pill-${sel.s.status}`}>{STATUS_LABEL[sel.s.status]}</span>
-              <dl className="kv mt-16">
+              <dl className="kv balance mt-16">
                 <div><dt>Due</dt><dd>{sel.s.due.toLocaleString()}</dd></div>
                 <div><dt>Paid</dt><dd className="ok">{sel.s.paid.toLocaleString()}</dd></div>
                 <div>
@@ -202,11 +204,14 @@ function DashboardPage() {
                 <div>
                   {owing.slice(0, 6).map(({ e, s }) => (
                     <div className="attn-item" key={unitId(e.floor, e.unit)}>
-                      <div>
+                      <div className="with-badge">
+                        <UnitBadge floor={e.floor} status={s.status} size={42} />
+                        <div>
                         <div className="strong">Floor {e.floor}, {e.unit}</div>
                         <div className="muted small">
                           {e.tenant || "No name yet"}
                           {s.status === "part" ? `, paid ${s.paid.toLocaleString()}` : ""}
+                        </div>
                         </div>
                       </div>
                       <div className={`amt ${beforeDue ? "calm" : ""}`}>{s.balance.toLocaleString()}</div>

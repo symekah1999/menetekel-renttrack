@@ -4,6 +4,8 @@ import "@fontsource-variable/figtree";
 import "./globals.css";
 // The look and feel (stone, porcelain, enamel, light). Remove this line to go back to the plain design.
 import "./material.css";
+// Money and property: receipt paper, door plates, status lamps, lit charts. Sits on top of material.css.
+import "./strongroom.css";
 import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = {

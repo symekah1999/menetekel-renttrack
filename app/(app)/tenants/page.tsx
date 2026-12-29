@@ -6,6 +6,8 @@ import { blankMonth, getActiveYear, saveMonth } from "@/lib/store";
 import { SYNC_EVENT } from "@/lib/cloud";
 import { missingDetails, openedMonths, tenantsAsOf, unitId } from "@/lib/tenants";
 import AuthGuard from "@/components/AuthGuard";
+import { useCalm } from "@/lib/motion";
+import { useGlide } from "@/lib/glide";
 import Intro from "@/components/Intro";
 import dynamic from "next/dynamic";
 
@@ -69,6 +71,9 @@ function TenantsInner() {
     if (!s) return true;
     return [c.unit, `floor ${c.floor}`, c.d.tenant, c.d.phone, c.d.idNo, c.d.email].some((v) => v.toLowerCase().includes(s));
   });
+
+  const calm = useCalm();
+  const grid = useGlide<HTMLDivElement>(`${floor}|${needs}|${q}`, calm);
 
   function openMonth() {
     if (year === null) return;
@@ -141,7 +146,7 @@ function TenantsInner() {
       {shown.length === 0 ? (
         <div className="card"><p className="muted">No units match. Clear the search or the filters.</p></div>
       ) : (
-        <div className="tgrid">
+        <div className="tgrid" ref={grid}>
           {shown.map((c) => {
             const miss = missingDetails(c.d);
             return (

@@ -281,7 +281,7 @@ function CollectInner() {
                   const i = idx(e.floor, e.unit);
                   return (
                     <tr key={e.unit} className={`${e.vacant ? "is-vacant" : ""} ${hot.has(`${e.floor}|${e.unit}`) ? "just-paid" : ""}`}>
-                      <td><span className="pill pill-brand">{e.unit}</span></td>
+                      <td><span className="plate">{e.unit}</span></td>
                       <td style={{ minWidth: 170 }}>
                         <input className="cell-input" aria-label={`${e.unit} tenant`} value={e.tenant} placeholder="Tenant name" disabled={e.vacant || !manager}
                           onChange={(ev) => patch(i, { tenant: ev.target.value })} />
