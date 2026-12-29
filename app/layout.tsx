@@ -12,6 +12,8 @@ import "./craft.css";
 import "./signature.css";
 // The studio: lit textures, one lamp at 45 degrees, thickness, sockets and carved fields.
 import "./studio.css";
+// Optics: lighting filters, glass with thickness, the moving lamp, print artefacts.
+import "./optics.css";
 import PwaRegister from "@/components/PwaRegister";
 import { GlyphDefs } from "@/components/Glyphs";
 

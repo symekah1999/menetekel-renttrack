@@ -1,5 +1,6 @@
 "use client";
 
+import WaxSeal from "./WaxSeal";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MONTHS } from "@/lib/config";
@@ -184,7 +185,7 @@ export default function TenantPanel({
           </div>
         </form>
 
-        <section className="card card-flat deed mt-16" aria-labelledby="ta">
+        <section className="card card-flat deed mt-16" aria-labelledby="ta"><WaxSeal />
           <h3 className="h3 mb-8" id="ta">Tenancy agreement</h3>
           <p className="muted small mb-12">
             The Menetekel Apartments agreement as a PDF, with this tenant&apos;s name, ID, workplace, phone and room filled in.

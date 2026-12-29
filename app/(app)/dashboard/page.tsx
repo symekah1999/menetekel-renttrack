@@ -116,6 +116,7 @@ function DashboardPage() {
       </div>
 
       <section className={`hero-card ${mv.billed ? "" : "is-empty"}`} aria-label="Collection this month">
+        <i className="hero-pool" aria-hidden />
         {mv.billed ? (
           <>
             <div className="hero-main">

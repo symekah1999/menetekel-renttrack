@@ -17,7 +17,7 @@ export default function UnitPortrait({ floor, unit, status, size = 56 }: { floor
   const cw = wide ? 9 : 7.5, item = seed % 3;
   return (
     <svg className="portrait" data-status={status} width={size} height={size} viewBox="0 0 64 64" aria-hidden focusable="false">
-      <rect width="64" height="64" fill="url(#up-wall)" />
+      <rect width="64" height="64" fill="url(#up-wall)" /><rect y="12" width="64" height="42" fill="url(#up-brick)" />
       {floor === FLOORS.length - 1 ? (
         <>
           <rect width="64" height="13" fill="url(#up-sky)" />
@@ -56,6 +56,7 @@ export default function UnitPortrait({ floor, unit, status, size = 56 }: { floor
         <path d={`M${x + 3} ${y}h${w * 0.3}L${x + w * 0.02} 45H${x - 8}z`} fill="#fff" opacity={lived ? 0.2 : 0.3} /><path d={`M${x + w * 0.46} ${y}h3.500L${x + w * 0.2} 47h-3.500z`} fill="#fff" opacity={lived ? 0.16 : 0.24} />
       </svg>
       {(wide ? [1 / 3, 2 / 3] : [0.5]).map((k) => <g key={k}><rect x={x + w * k - 0.9} y={y + 1} width="1.800" height={h - 2} fill="#f3eee4" /><path d={`M${x + w * k + 1} ${y + 1.8}v${h - 3.6}`} stroke="#000" strokeOpacity="0.28" strokeWidth="0.500" /></g>)}
+      {lived && <g><path d="M46 43q-1-5 2-7q1 3 1.500 4q1-4 4-5q0 4-1.500 6q2-1.500 4-1q-1 2-3 3z" fill="#3f8056" /><path d="M47.500 40q.5-2 1-2.500" stroke="#8fd0a4" strokeWidth="0.6" fill="none" /></g>}
       {/* balcony: glass, brushed rail, slab, and the shade under it */}
       <rect x="4" y="43.500" width="56" height="9" fill="url(#up-rail)" /><path d="M8 52.500l9-9h4l-9 9z" fill="#fff" opacity="0.35" />
       {[4.5, 23, 41, 59.5].map((k) => <path key={k} d={`M${k} 43v9.500`} stroke="#8c95a8" strokeWidth="0.900" />)}
@@ -87,6 +88,7 @@ export function PortraitDefs() {
       {lg("mc-violet", [[0, "#8f77d8"], [0.5, "#4c329c"], [1, "#291667"]], [0, 0, 1, 1])}
       {lg("mc-red", [[0, "#dd8d84"], [0.5, "#a23a38"], [1, "#651c22"]], [0, 0, 1, 1])}
       {lg("mc-note", [[0, "#e4f0dc"], [0.5, "#b9d3b4"], [1, "#8fb394"]], [0, 0, 1, 1])}
+      <pattern id="up-brick" width="9" height="5" patternUnits="userSpaceOnUse"><path d="M0 .2h9M0 2.7h9M.2 0v2.500M4.700 2.500v2.500" stroke="#7a6248" strokeOpacity="0.32" strokeWidth="0.35" fill="none" /><path d="M0 .6h9M0 3.1h9" stroke="#fff" strokeOpacity="0.4" strokeWidth="0.25" /></pattern>
       {/* rubber never prints a clean edge */}
       <filter id="ink" x="-6%" y="-12%" width="112%" height="124%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="1.700" result="d" /><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="9" /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.200 2.700" /><feComposite in="d" operator="in" /></filter>
     </>

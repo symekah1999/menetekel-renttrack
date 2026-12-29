@@ -1,0 +1,87 @@
+/* ------------------------------------------------------------------
+   Menetekel RentTrack: optics
+
+   Lighting filters live in components/OpticsDefs.tsx and are applied to small
+   objects only. Larger surfaces use the same lighting baked into the tiles
+   below, so nothing is recalculated while you scroll. Remove its import in
+   app/layout.tsx to go back one step.
+------------------------------------------------------------------- */
+:root {
+  --frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='6' stitchTiles='stitch' result='n'/%3E%3CfeSpecularLighting in='n' surfaceScale='1.5' specularConstant='.7' specularExponent='26' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='54'/%3E%3C/feSpecularLighting%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='.34'/%3E%3C/svg%3E"); --bump: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 1.1' numOctaves='2' seed='3' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='.35' diffuseConstant='1.22' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='56'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E"); --density: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.5 .28'/%3E%3C/filter%3E%3Crect width='240' height='300' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* a block of glass: warm light splits off the lit edge, cool off the far one */
+  --glass-body: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(248, 246, 255, 0.62) 38%, rgba(232, 230, 250, 0.7) 72%, rgba(255, 255, 255, 0.84));
+  --caustic: radial-gradient(70% 60% at 82% 96%, rgba(255, 244, 214, 0.75), rgba(255, 210, 160, 0.16) 42%, transparent 66%), radial-gradient(46% 40% at 96% 78%, rgba(170, 214, 255, 0.4), transparent 70%);
+  --glass-edge: inset 1px 1px 0 #fff, inset 2.5px 2.5px 0 -0.5px rgba(255, 176, 120, 0.42), inset -2.5px -2.5px 0 -0.5px rgba(110, 170, 255, 0.5), inset -1px -1px 0 rgba(60, 50, 110, 0.36), inset 6px 6px 7px -5px rgba(255, 255, 255, 0.95), inset -7px -7px 9px -6px rgba(70, 60, 140, 0.42);
+  --glass-cast: 1px 1px 0 rgba(196, 204, 236, 0.9), 3px 3px 0 rgba(150, 160, 206, 0.75), 4px 5px 3px rgba(24, 14, 52, 0.34), 14px 18px 26px -4px rgba(24, 14, 52, 0.36), 30px 40px 60px -20px rgba(24, 14, 52, 0.42);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass-body: linear-gradient(135deg, rgba(92, 82, 134, 0.8), rgba(44, 37, 72, 0.76) 40%, rgba(36, 30, 62, 0.82) 74%, rgba(74, 65, 112, 0.8)); --caustic: radial-gradient(70% 60% at 82% 96%, rgba(190, 160, 255, 0.28), transparent 60%); --glass-edge: inset 1px 1px 0 rgba(255, 255, 255, 0.5), inset 2.5px 2.5px 0 -0.5px rgba(255, 170, 120, 0.26), inset -2.5px -2.5px 0 -0.5px rgba(110, 170, 255, 0.36), inset -1px -1px 0 rgba(0, 0, 0, 0.6), inset 6px 6px 8px -5px rgba(255, 255, 255, 0.24); --glass-cast: 1px 1px 0 #4d4576, 3px 3px 0 #1b1632, 5px 6px 5px rgba(0, 0, 0, 0.6), 18px 24px 34px -4px rgba(0, 0, 0, 0.66); } }
+:root[data-theme="dark"] { --glass-body: linear-gradient(135deg, rgba(92, 82, 134, 0.8), rgba(44, 37, 72, 0.76) 40%, rgba(36, 30, 62, 0.82) 74%, rgba(74, 65, 112, 0.8)); --caustic: radial-gradient(70% 60% at 82% 96%, rgba(190, 160, 255, 0.28), transparent 60%); --glass-edge: inset 1px 1px 0 rgba(255, 255, 255, 0.5), inset 2.5px 2.5px 0 -0.5px rgba(255, 170, 120, 0.26), inset -2.5px -2.5px 0 -0.5px rgba(110, 170, 255, 0.36), inset -1px -1px 0 rgba(0, 0, 0, 0.6), inset 6px 6px 8px -5px rgba(255, 255, 255, 0.24); --glass-cast: 1px 1px 0 #4d4576, 3px 3px 0 #1b1632, 5px 6px 5px rgba(0, 0, 0, 0.6), 18px 24px 34px -4px rgba(0, 0, 0, 0.66); }
+
+/* ---------- 1. surfaces with a real normal ---------- */
+.glyph, .mcard, .empty-art { filter: url(#fx-emboss); }
+.slip-seal.foil { filter: url(#fx-emboss) drop-shadow(1px 1.2px 0.6px rgba(80, 50, 6, 0.55)); }
+.wax { position: absolute; right: 16px; top: -8px; z-index: 2; filter: drop-shadow(2px 3px 2px rgba(28, 18, 48, 0.42)); } .wax-body { filter: url(#fx-wax); }
+.deed { overflow: visible; } .deed::before, .deed::after { display: none; } .deed > h3 { padding-right: 84px; } .deed > p { padding-right: 74px; }
+.plate, .urow .pill, :root .kpi { background-blend-mode: normal, multiply, normal; }
+:root .kpi, :root .kpi:hover { background: url("/tex/brushed.webp"), var(--bump), linear-gradient(135deg, #fbfcfe 0%, #e4e7ee 38%, #ced2dc 70%, #e0e3eb 100%); background-blend-mode: normal, multiply, normal; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kpi.kpi { background: url("/tex/brushed.webp"), var(--bump), linear-gradient(135deg, #67607f 0%, #4b4564 38%, #38334e 70%, #474161 100%); background-blend-mode: normal, multiply, normal; } }
+:root[data-theme="dark"] .kpi.kpi { background: url("/tex/brushed.webp"), var(--bump), linear-gradient(135deg, #67607f 0%, #4b4564 38%, #38334e 70%, #474161 100%); background-blend-mode: normal, multiply, normal; }
+
+/* ---------- 2. glass and acrylic with thickness ---------- */
+.glass-tip, .cmdk, .tower-tip, div.balance, .scene .win .win-no::after { border: 0; background: var(--caustic), var(--frost), var(--glass-body); box-shadow: var(--glass-edge), var(--glass-cast); }
+.glass-tip, .cmdk, .tower-tip, .scene .win .win-no::after { backdrop-filter: blur(9px) saturate(1.9) brightness(1.06); -webkit-backdrop-filter: blur(9px) saturate(1.9) brightness(1.06); }
+div.balance { box-shadow: var(--glass-edge), 1px 1px 0 rgba(196, 204, 236, 0.9), 3px 3px 0 rgba(150, 160, 206, 0.75), 4px 5px 4px rgba(24, 14, 52, 0.36), 10px 13px 18px -6px rgba(24, 14, 52, 0.3); }
+/* Chromium can bend the backdrop through a filter; Safari and Firefox keep the plain frosting above */
+@supports (backdrop-filter: url(#a)) and (not (-webkit-hyphens: none)) and (not (-moz-appearance: none)) { .glass-tip, .scene .win .win-no::after { backdrop-filter: url(#fx-refract) blur(2.5px) saturate(1.8) brightness(1.08); } .glass-tip { background: var(--caustic), linear-gradient(135deg, color-mix(in srgb, var(--surface) 74%, transparent), color-mix(in srgb, var(--surface) 58%, transparent)); } }
+.tower-tip { color: var(--ink); } .cmdk { border-radius: 18px; } .cmdk-field { border-bottom-color: rgba(60, 50, 110, 0.2); }
+div.balance, div.balance.is-paid { border-radius: 14px; background: var(--caustic), var(--frost), linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--surface-2) 70%, #cfd3f0)); background-size: auto; background-position: 0 0; background-repeat: repeat; }
+div.balance:hover { background: radial-gradient(240px circle at var(--lx, -400px) var(--ly, -400px), rgba(255, 255, 255, 0.85), transparent 70%), var(--caustic), var(--frost), linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--surface-2) 70%, #cfd3f0)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) div.balance.balance { background: var(--caustic), var(--glass-body); } }
+:root[data-theme="dark"] div.balance.balance { background: var(--caustic), var(--glass-body); }
+div.balance.is-paid > .row:first-of-type::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 4px; border-radius: 0 0 3px 3px; background: var(--foil) var(--lx, 30%) 0 / 220% 100%; box-shadow: 0 1px 1px rgba(80, 50, 6, 0.4); }
+/* the drawer has a bevelled acrylic edge: you see the light bend through its thickness */
+.sheet { background: linear-gradient(90deg, #fff 0 1px, rgba(255, 176, 120, 0.75) 1px 2.5px, rgba(255, 255, 255, 0.95) 2.5px 4.5px, rgba(196, 208, 246, 0.9) 4.5px 8.5px, rgba(120, 132, 190, 0.85) 8.5px 9.5px, rgba(110, 170, 255, 0.75) 9.5px 11px, rgba(24, 14, 52, 0.28) 11px, transparent 17px), url("/tex/linen.webp") 0 0 / 144px, linear-gradient(135deg, var(--paper), color-mix(in srgb, var(--paper) 90%, #1a0f36)); padding-left: 34px; }
+@media (max-width: 760px) { .sheet { padding-left: 22px; background: linear-gradient(180deg, #fff 0 1px, rgba(255, 176, 120, 0.75) 1px 2.5px, rgba(255, 255, 255, 0.95) 2.5px 4.5px, rgba(196, 208, 246, 0.9) 4.5px 8.5px, rgba(120, 132, 190, 0.85) 8.5px 9.5px, rgba(110, 170, 255, 0.75) 9.5px 11px, rgba(24, 14, 52, 0.28) 11px, transparent 17px), url("/tex/linen.webp") 0 0 / 144px, linear-gradient(135deg, var(--paper), color-mix(in srgb, var(--paper) 90%, #1a0f36)); padding-top: 28px; } }
+/* status lamps: a domed lens over a lit well */
+.pill::before { width: 11px; height: 11px; background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.95) 0 9%, transparent 32%), radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--lamp-c, currentColor) 72%, #fff) 0 18%, var(--lamp-c, currentColor) 46%, color-mix(in srgb, var(--lamp-c, currentColor) 48%, #000) 100%); box-shadow: 0 0 0 1px #6f768a, 0 0 0 2px #e9ebf1, 0.5px 1px 0 2px #8a90a2, 0 0 8px 2px color-mix(in srgb, var(--lamp-c, currentColor) 55%, transparent); margin-left: 2px; }
+.pill { gap: 8px; }
+
+/* ---------- 4. the lamp moves ---------- */
+.lamp-pool, .hero-pool { display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-calm]) body::before { background: radial-gradient(1400px 1200px at 100% 100%, rgba(40, 24, 74, 0.34), rgba(40, 24, 74, 0) 72%); }
+  :root:not([data-calm]) .lamp-pool { display: block; position: fixed; z-index: -1; left: -220px; top: -260px; width: 1300px; height: 1000px; pointer-events: none; will-change: transform; background: radial-gradient(closest-side, rgba(255, 253, 246, 0.95), rgba(255, 253, 246, 0)); }
+  :root[data-theme="dark"]:not([data-calm]) body::before { background: radial-gradient(1400px 1200px at 100% 100%, rgba(0, 0, 0, 0.6), transparent 72%); }
+  :root[data-theme="dark"]:not([data-calm]) .lamp-pool { background: radial-gradient(closest-side, rgba(150, 128, 220, 0.36), transparent); }
+  :root:not([data-calm]) .hero-card:has(> .hero-pool)::before { display: none; }
+  :root:not([data-calm]) .hero-pool { display: block; position: absolute; z-index: -1; left: -260px; top: -260px; width: 620px; height: 560px; pointer-events: none; will-change: transform; background: radial-gradient(closest-side, rgba(232, 220, 255, 0.52), rgba(214, 196, 255, 0.16) 52%, transparent); }
+  /* three depths: figures ride above the plate, labels stay on it, the shadow falls the other way */
+  :root:not([data-calm]) :is(.kpi dd, .tcard .nm, div.balance dd) { transition: translate 0.3s var(--settle); }
+  :root:not([data-calm]) :is(.kpi, .tcard, div.balance):hover :is(dd, .nm) { translate: calc(var(--ry, 0) * 2.6px) calc(var(--rx, 0) * -2px); transition-duration: 0.1s; }
+  :root:not([data-calm]) :is(.tcard, .kpi):hover :is(.avatar, .delta) { translate: calc(var(--ry, 0) * 3.6px) calc(var(--rx, 0) * -2.8px); }
+  :root:not([data-calm]) .tcard:not(.is-vacant):hover { box-shadow: var(--rim), 1px 1px 0 var(--cut-1), 2px 2px 0 var(--cut-2), 3px 3px 0 var(--cut-3), calc(8px - var(--ry, 0) * 6px) calc(10px + var(--rx, 0) * 5px) 10px rgba(18, 10, 36, 0.3), calc(26px - var(--ry, 0) * 16px) calc(32px + var(--rx, 0) * 12px) 42px -8px rgba(18, 10, 36, 0.36); }
+  :root:not([data-calm]) .slip:hover .slip-seal.foil { filter: url(#fx-live); }
+  :root:not([data-calm]) .hero-card:hover .ring svg { filter: url(#fx-live); }
+}
+.btn svg.mark, .btn-line svg:not(.obj), .btn-soft svg:not(.obj) { filter: none; }
+.mark { overflow: visible; }
+
+/* ---------- 5. print and mechanism ---------- */
+.stamp { filter: url(#fx-ink); } .bal-stamp .stamp { filter: url(#ink); }
+/* a thermal head never heats evenly: the ink thins in bands */
+.slip-amt, .slip-rows, .slip-name, .slip-foot { mask: var(--density) 0 0 / 240px 300px, linear-gradient(rgba(0, 0, 0, 0.7) 0 0); mask-composite: add; }
+.slip-rows dt, .slip-foot { color: #2f473f; }
+.slip-paper { border-inline: 1px dashed rgba(90, 70, 36, 0.28); }
+.stub-line b, .feed-row[class*="src-"] .feed-amt { border-left-style: dashed; border-left-width: 1.5px; }
+input[type="checkbox"].switch::before { transition-duration: 0.7s; }
+.slide input, .lapse-controls input[type="range"] { background: repeating-linear-gradient(90deg, #7b8194 0 1.5px, #fff 1.5px 2.5px, transparent 2.5px 10%) 13px 100% / calc(100% - 26px) 6px no-repeat; }
+@media (pointer: coarse) { .glyph, .mcard { filter: none; } .tabbar .glyph { filter: url(#fx-emboss); } .stamp { filter: url(#fx-ink); } }
+@media print { .wax, .glyph, .stamp { filter: none; } }
+
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sheet { background: linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 1px, rgba(255, 176, 120, 0.4) 1px 2.5px, #5a5282 2.5px 4.5px, #3a3360 4.5px 8.5px, #1d1838 8.5px 9.5px, rgba(110, 170, 255, 0.5) 9.5px 11px, rgba(0, 0, 0, 0.5) 11px, transparent 17px), url("/tex/linen.webp") 0 0 / 144px, linear-gradient(135deg, var(--paper), #0e0b1c); } }
+:root[data-theme="dark"] .sheet { background: linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 1px, rgba(255, 176, 120, 0.4) 1px 2.5px, #5a5282 2.5px 4.5px, #3a3360 4.5px 8.5px, #1d1838 8.5px 9.5px, rgba(110, 170, 255, 0.5) 9.5px 11px, rgba(0, 0, 0, 0.5) 11px, transparent 17px), url("/tex/linen.webp") 0 0 / 144px, linear-gradient(135deg, var(--paper), #0e0b1c); }
+@media (max-width: 760px) { :root[data-theme="dark"] .sheet { background: url("/tex/linen.webp") 0 0 / 144px, linear-gradient(135deg, var(--paper), #0e0b1c); } }
+@media (max-width: 760px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sheet { background: url("/tex/linen.webp") 0 0 / 144px, linear-gradient(135deg, var(--paper), #0e0b1c); } }
+
+.cmdk { background: linear-gradient(color-mix(in srgb, var(--surface) 46%, transparent) 0 0), var(--caustic), var(--frost), var(--glass-body); }
+@media (prefers-color-scheme: dark) and (hover: hover) and (pointer: fine) { :root:not([data-theme="light"]):not([data-calm]) .lamp-pool { background: radial-gradient(closest-side, rgba(150, 128, 220, 0.36), transparent); } :root:not([data-theme="light"]):not([data-calm]) body::before { background: radial-gradient(1400px 1200px at 100% 100%, rgba(0, 0, 0, 0.6), transparent 72%); } }
