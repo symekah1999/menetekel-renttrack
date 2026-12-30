@@ -14,21 +14,8 @@
 
 /* ---------- 1. the plate ---------- */
 body::after { background: var(--plate); z-index: -2; }
-.drafting { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; color: var(--draft); font-family: var(--mono); }
-.drafting svg { position: absolute; fill: none; stroke: currentColor; stroke-width: 1; opacity: var(--draft-a); overflow: visible; }
-.drafting text { fill: currentColor; stroke: none; font-size: 13px; }
-.dr-polar { width: 640px; right: -150px; top: -285px; } .dr-axis { stroke-dasharray: 14 4 2 4; }
-.dr-gold { width: 420px; left: 300px; bottom: -34px; }
-.dr-forms { width: 300px; right: 46px; top: 92px; } .dr-forms text { font-size: 14px; }
-.dr-home .dr-forms { top: auto; bottom: 40px; }
-@media (max-width: 1239px) { .dr-forms { display: none; } }
-.dr-field { position: absolute; left: 0; top: 0; width: 380px; height: 380px; color: var(--field); opacity: 0; transition: opacity 0.4s; will-change: transform; }
-.dr-rule { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: url("/plate/rule-1.svg"); } .dr-rule i { position: absolute; left: -4px; top: 0; border: 4px solid transparent; border-top: 9px solid #d0482f; will-change: transform; }
-.dr-xy, .dr-pos { position: absolute; top: 14px; font-size: 11px; line-height: 13px; font-variant-numeric: tabular-nums; white-space: pre; opacity: 0.8; } .dr-xy { right: 14px; width: 104px; height: 13px; contain: strict; } .dr-pos { right: 168px; }
-@media (max-width: 900px) { .dr-field, .dr-rule, .dr-xy, .dr-pos, .dr-gold { display: none; } .dr-polar { width: 460px; right: -200px; top: -40px; }  }
-:root[data-calm] .dr-field { display: none; }
 @media (hover: hover) and (pointer: fine) { :root:not([data-calm]) .lamp-pool.lamp-pool { background: radial-gradient(closest-side, var(--lamp-tint), transparent); } }
-@media print { .drafting, .hud { display: none; } }
+@media print { .stem-bg, .hud { display: none; } }
 
 /* ---------- 2. framing ---------- */
 .card:not(.card-flat, .empty-state, .film-card), .side-card { background: var(--brackets), var(--sheet); }

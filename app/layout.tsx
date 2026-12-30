@@ -16,6 +16,8 @@ import "./studio.css";
 import "./optics.css";
 // The drafting plate behind everything, the machined chassis, and the instruments.
 import "./stem.css";
+// The living canvas and the frosted panels in front of it.
+import "./field.css";
 import PwaRegister from "@/components/PwaRegister";
 import { GlyphDefs } from "@/components/Glyphs";
 

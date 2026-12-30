@@ -11,7 +11,7 @@ import { ageDebts } from "@/lib/ageing";
 import { STATUS_LABEL } from "@/lib/status";
 import { ReportData, Period, PeriodKind, makePeriod, periodMonths, previousPeriod } from "./data";
 import PayCurve from "./PayCurve";
-import { Hud } from "@/components/Drafting";
+import { Hud } from "@/components/Hud";
 import { trendLine } from "@/lib/instruments";
 import { nairobiDate } from "@/lib/ledger";
 import { fmt } from "@/lib/config";

@@ -12,7 +12,7 @@ import { useMonth } from "@/lib/useMonth";
 import { unitState, STATUS_LABEL } from "@/lib/status";
 import { loadCumulative, earlierBalance } from "@/lib/cumulative";
 import AuthGuard from "@/components/AuthGuard";
-import { Hud } from "@/components/Drafting";
+import { Hud } from "@/components/Hud";
 import PayTrace from "@/components/PayTrace";
 import UnitPortrait from "@/components/UnitPortrait";
 import MethodCard from "@/components/MethodCard";
