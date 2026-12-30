@@ -14,6 +14,8 @@ import "./signature.css";
 import "./studio.css";
 // Optics: lighting filters, glass with thickness, the moving lamp, print artefacts.
 import "./optics.css";
+// The drafting plate behind everything, the machined chassis, and the instruments.
+import "./stem.css";
 import PwaRegister from "@/components/PwaRegister";
 import { GlyphDefs } from "@/components/Glyphs";
 
@@ -27,8 +29,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#35205f" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1232" },
+    { media: "(prefers-color-scheme: light)", color: "#1d2230" },
+    { media: "(prefers-color-scheme: dark)", color: "#11151f" },
   ],
 };
 

@@ -1,0 +1,66 @@
+/* ------------------------------------------------------------------
+   Menetekel RentTrack: the instrument
+
+     the plate       an engraved millimetre grid with axes, a reticle and the
+                     formulas the app works by; it stays behind the page
+     the chassis     dark anodised metal, hex bolts, circuit traces
+     the readings    every label and curve is worked out from the records
+
+   Remove its import in app/layout.tsx to go back one step.
+------------------------------------------------------------------- */
+:root { --paper: #d3d8e0; --plate: url("/plate/grid-1.svg") 0 0 / 200px, linear-gradient(rgba(222, 227, 234, 0.55), rgba(222, 227, 234, 0.55)), url("/tex/brushed.webp"), linear-gradient(135deg, #e9edf2 0%, #d5dae2 50%, #bcc3ce 100%); --brackets: url("/plate/corner-1.svg") 6px 6px no-repeat, url("/plate/corner-2.svg") calc(100% - 6px) 6px no-repeat, url("/plate/corner-3.svg") calc(100% - 6px) calc(100% - 6px) no-repeat, url("/plate/corner-4.svg") 6px calc(100% - 6px) no-repeat; --draft: #1f4a75; --draft-a: 0.3; --field: #2c6fb8; --scope: #0b7f6d; --lamp-tint: rgba(255, 255, 255, 0.75); --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, monospace; --sheet-tile: url("/plate/grid-1.svg") 0 0 / 200px, url("/tex/brushed.webp"); --bolt: url("/plate/bolt-1.svg"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #121823; --plate: url("/plate/grid-2.svg") 0 0 / 200px, linear-gradient(rgba(20, 27, 39, 0.6), rgba(20, 27, 39, 0.6)), url("/tex/brushed.webp"), linear-gradient(135deg, #1e2735 0%, #141b27 50%, #0c1119 100%); --brackets: url("/plate/corner-5.svg") 6px 6px no-repeat, url("/plate/corner-6.svg") calc(100% - 6px) 6px no-repeat, url("/plate/corner-7.svg") calc(100% - 6px) calc(100% - 6px) no-repeat, url("/plate/corner-8.svg") 6px calc(100% - 6px) no-repeat; --draft: #8fd0ff; --draft-a: 0.26; --field: #7fdcff; --scope: #4ff0c8; --lamp-tint: rgba(110, 160, 230, 0.26); --sheet-tile: url("/plate/grid-2.svg") 0 0 / 200px, url("/tex/brushed.webp"); } }
+:root[data-theme="dark"] { --paper: #121823; --plate: url("/plate/grid-2.svg") 0 0 / 200px, linear-gradient(rgba(20, 27, 39, 0.6), rgba(20, 27, 39, 0.6)), url("/tex/brushed.webp"), linear-gradient(135deg, #1e2735 0%, #141b27 50%, #0c1119 100%); --brackets: url("/plate/corner-5.svg") 6px 6px no-repeat, url("/plate/corner-6.svg") calc(100% - 6px) 6px no-repeat, url("/plate/corner-7.svg") calc(100% - 6px) calc(100% - 6px) no-repeat, url("/plate/corner-8.svg") 6px calc(100% - 6px) no-repeat; --draft: #8fd0ff; --draft-a: 0.26; --field: #7fdcff; --scope: #4ff0c8; --lamp-tint: rgba(110, 160, 230, 0.26); --sheet-tile: url("/plate/grid-2.svg") 0 0 / 200px, url("/tex/brushed.webp"); }
+
+/* ---------- 1. the plate ---------- */
+body::after { background: var(--plate); z-index: -2; }
+.drafting { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; color: var(--draft); font-family: var(--mono); }
+.drafting svg { position: absolute; fill: none; stroke: currentColor; stroke-width: 1; opacity: var(--draft-a); overflow: visible; }
+.drafting text { fill: currentColor; stroke: none; font-size: 13px; }
+.dr-polar { width: 640px; right: -150px; top: -285px; } .dr-axis { stroke-dasharray: 14 4 2 4; }
+.dr-gold { width: 420px; left: 300px; bottom: -34px; }
+.dr-forms { width: 300px; right: 46px; top: 92px; } .dr-forms text { font-size: 14px; }
+.dr-home .dr-forms { top: auto; bottom: 40px; }
+@media (max-width: 1239px) { .dr-forms { display: none; } }
+.dr-field { position: absolute; left: 0; top: 0; width: 380px; height: 380px; color: var(--field); opacity: 0; transition: opacity 0.4s; will-change: transform; }
+.dr-rule { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: url("/plate/rule-1.svg"); } .dr-rule i { position: absolute; left: -4px; top: 0; border: 4px solid transparent; border-top: 9px solid #d0482f; will-change: transform; }
+.dr-xy, .dr-pos { position: absolute; top: 14px; font-size: 11px; line-height: 13px; font-variant-numeric: tabular-nums; white-space: pre; opacity: 0.8; } .dr-xy { right: 14px; width: 104px; height: 13px; contain: strict; } .dr-pos { right: 168px; }
+@media (max-width: 900px) { .dr-field, .dr-rule, .dr-xy, .dr-pos, .dr-gold { display: none; } .dr-polar { width: 460px; right: -200px; top: -40px; }  }
+:root[data-calm] .dr-field { display: none; }
+@media (hover: hover) and (pointer: fine) { :root:not([data-calm]) .lamp-pool.lamp-pool { background: radial-gradient(closest-side, var(--lamp-tint), transparent); } }
+@media print { .drafting, .hud { display: none; } }
+
+/* ---------- 2. framing ---------- */
+.card:not(.card-flat, .empty-state, .film-card), .side-card { background: var(--brackets), var(--sheet); }
+@media (hover: hover) and (pointer: fine) { .side-card:hover { background: var(--brackets), radial-gradient(260px circle at var(--lx, -400px) var(--ly, -400px), var(--beam), transparent 72%), var(--sheet); } }
+.card { position: relative; } .home-grid > .side-card { position: sticky; } @media (max-width: 1100px) { .home-grid > .side-card { position: relative; } }
+.hud { position: absolute; z-index: 3; right: 34px; top: -9px; padding: 2px 9px 1px; font: 650 10.5px/1.45 var(--mono); letter-spacing: 0.04em; white-space: nowrap; color: #d6e2f2; border-radius: 3px; background: url("/tex/brushed.webp"), linear-gradient(180deg, #3b4354, #1d222e); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35), inset -1px -1px 0 rgba(0, 0, 0, 0.6), 1px 2px 3px rgba(12, 16, 28, 0.55); }
+.hero-card > .hud { top: 12px; right: 40px; } @media (max-width: 900px) { .hero-card > .hud { top: auto; bottom: 12px; } }
+/* traces run between cards that belong together */
+.home-grid, .trend-row, .rgrid { position: relative; }
+.home-grid::before, .trend-row::before, .rgrid::before { content: ""; position: absolute; z-index: -1; left: -14px; right: -14px; top: 56px; height: 13px; pointer-events: none; background: linear-gradient(var(--field), var(--field)) 0 1px / 100% 1.5px no-repeat, linear-gradient(var(--field), var(--field)) 0 6px / 100% 1px no-repeat, linear-gradient(var(--field), var(--field)) 0 11px / 100% 1.5px no-repeat; opacity: 0.55; }
+
+/* ---------- 3. the chassis ---------- */
+.side { background: var(--bolt) 9px 9px / 13px no-repeat, var(--bolt) calc(100% - 9px) 9px / 13px no-repeat, var(--bolt) 9px calc(100% - 9px) / 13px no-repeat, var(--bolt) calc(100% - 9px) calc(100% - 9px) / 13px no-repeat, url("/plate/trace-1.svg") 100% 0 no-repeat, radial-gradient(300px 260px at 50% 104%, rgba(128, 92, 255, 0.42), transparent 70%), linear-gradient(rgba(32, 37, 50, 0.5), rgba(32, 37, 50, 0.5)), url("/tex/brushed.webp"), linear-gradient(135deg, #3a4152 0%, #262c3a 40%, #171b26 100%); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), inset -1px 0 0 rgba(0, 0, 0, 0.6), 1px 0 0 #0d1018, 3px 0 0 #070910, 6px 0 6px rgba(12, 16, 28, 0.42), 16px 0 28px -8px rgba(12, 16, 28, 0.42); }
+.mobile-top { background: linear-gradient(90deg, transparent, #9a82ff 20%, #6fd8ff 80%, transparent) 0 100% / 100% 1.5px no-repeat, url("/tex/brushed.webp"), linear-gradient(135deg, #3a4152, #222836 60%, #171b26); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 0 #0d1018, 0 3px 0 #070910, 2px 6px 8px rgba(12, 16, 28, 0.45); }
+.tabbar { background: linear-gradient(90deg, transparent, #9a82ff 20%, #6fd8ff 80%, transparent) 0 0 / 100% 1.5px no-repeat, url("/tex/brushed.webp"), linear-gradient(135deg, #3a4152, #222836 60%, #171b26); box-shadow: 0 -1px 0 #0d1018, 0 -8px 18px -4px rgba(12, 16, 28, 0.5); }
+.hero-card, .hero-card.is-empty { background: var(--bolt) 11px 11px / 18px no-repeat, var(--bolt) calc(100% - 11px) 11px / 18px no-repeat, var(--bolt) 11px calc(100% - 11px) / 18px no-repeat, var(--bolt) calc(100% - 11px) calc(100% - 11px) / 18px no-repeat, url("/plate/grid-3.svg") 0 0 / 200px, url("/tex/brushed.webp"), linear-gradient(135deg, #7159c4 0%, #4a3398 36%, #2c1d6b 72%, #3b2a86 100%); }
+.film-card, .lp-cta { background: url("/plate/trace-1.svg") 100% 0 no-repeat, radial-gradient(300px 260px at 50% 104%, rgba(128, 92, 255, 0.42), transparent 70%), linear-gradient(rgba(32, 37, 50, 0.5), rgba(32, 37, 50, 0.5)), url("/tex/brushed.webp"), linear-gradient(135deg, #3a4152 0%, #262c3a 40%, #171b26 100%); }
+
+/* ---------- 4. the instruments ---------- */
+.pay-trace { position: absolute; z-index: -1; right: 206px; bottom: 26px; width: 300px; pointer-events: none; overflow: visible; }
+.pay-trace path { fill: none; } .pt-grid { stroke: #cfe9ff; stroke-opacity: 0.15; stroke-width: 0.7; } .pt-line { stroke: #8dffe2; stroke-width: 1.7; } .pt-halo { stroke: #4ff0c8; stroke-width: 6; stroke-opacity: 0.2; }
+.pt-line, .pt-halo { stroke-dasharray: 1; animation: draw-line 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s backwards; } .pay-trace text { font: 600 10px var(--mono); fill: #d9e6ff; fill-opacity: 0.72; }
+@media (max-width: 1400px) { .pay-trace { width: 236px; } } @media (max-width: 1240px) { .pay-trace { width: 180px; } } @media (max-width: 1020px) { .pay-trace { display: none; } }
+.ring-ticks { stroke-dasharray: 0.22 0.78; stroke-width: 2.4; stroke: rgba(255, 255, 255, 0.34); } .ring-ticks.major { stroke-dasharray: 0.035 0.965; stroke-width: 5; stroke: rgba(255, 255, 255, 0.85); }
+.ring { isolation: isolate; } .gyro { z-index: -1; position: absolute; inset: -19px; border-radius: 50%; border: 1px solid rgba(160, 235, 255, 0.55); border-top-color: transparent; border-bottom: 3px solid rgba(160, 235, 255, 0.75); pointer-events: none; transform: rotateX(66deg) rotateY(14deg); } .gyro.two { inset: -16px; border-color: rgba(255, 214, 140, 0.55); border-left-color: transparent; border-bottom-width: 1px; transform: rotateX(62deg) rotateY(-34deg); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { :root:not([data-calm]) .gyro { animation: gyro 26s linear infinite; } :root:not([data-calm]) .gyro.two { animation: gyro-2 38s linear infinite; } }
+@keyframes gyro { from { transform: rotateX(66deg) rotateY(14deg) rotateZ(0); } to { transform: rotateX(66deg) rotateY(14deg) rotateZ(360deg); } } @keyframes gyro-2 { from { transform: rotateX(62deg) rotateY(-34deg) rotateZ(360deg); } to { transform: rotateX(62deg) rotateY(-34deg) rotateZ(0); } }
+.log-ticks { stroke: var(--ink-3); stroke-width: 0.8; fill: none; } .trend-fit { stroke: #d9772b; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; fill: none; } .chart-legend .k-fit { height: 0; border-top: 2.5px dotted #d9772b; background: none; border-radius: 0; }
+.trend .lbl { font-family: var(--mono); }
+.pay-curve { margin: 16px 0 0; } .pay-curve svg { display: block; width: 100%; } .pay-curve text { font: 600 9.5px var(--mono); fill: var(--ink-3); } .pay-curve figcaption { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
+.pc-ok { fill: var(--paid); opacity: 0.6; } .pc-late { fill: var(--part); opacity: 0.5; } .pc-fill { fill: var(--scope); opacity: 0.12; } .pc-line { fill: none; stroke: var(--scope); stroke-width: 2; stroke-dasharray: 1; animation: draw-line 1.4s ease-out 0.3s backwards; }
+.pc-axis { stroke: var(--ink-3); stroke-width: 0.8; } .pc-due { stroke: var(--owe); stroke-width: 1.2; stroke-dasharray: 3 3; } .pc-mean { stroke: var(--scope); stroke-width: 1; stroke-dasharray: 1 3; }
+.ob-scan { transform: translateY(-30px); opacity: 0; animation: ob-scan 3.4s cubic-bezier(0.45, 0, 0.55, 1) 1.2s 2; } @keyframes ob-scan { 0% { transform: translateY(-14px); opacity: 0; } 12%, 88% { opacity: 1; } 100% { transform: translateY(138px); opacity: 0; } }
+.glass-tip em, .slip-rows dd, .feed-amt { font-variant-numeric: tabular-nums slashed-zero; }
+@media (hover: hover) and (pointer: fine) and (prefers-color-scheme: light) { :root:not([data-theme="dark"]):not([data-calm]) body::before { background: radial-gradient(1400px 1200px at 100% 100%, rgba(38, 52, 78, 0.24), transparent 72%); } }

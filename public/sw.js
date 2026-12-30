@@ -1,5 +1,5 @@
-const CACHE = "menetekel-v22";
-const PRECACHE = ["/", "/dashboard", "/tenants", "/collect", "/cumulative", "/reports", "/outlook", "/water", "/repairs", "/ask", "/settings", "/login", "/tex/paper.webp", "/tex/leather.webp", "/tex/brushed.webp", "/tex/stone.webp", "/tex/linen.webp"];
+const CACHE = "menetekel-v23";
+const PRECACHE = ["/", "/dashboard", "/tenants", "/collect", "/cumulative", "/reports", "/outlook", "/water", "/repairs", "/ask", "/settings", "/login", "/tex/paper.webp", "/tex/leather.webp", "/tex/brushed.webp", "/tex/stone.webp", "/tex/linen.webp", "/plate/bolt-1.svg", "/plate/corner-1.svg", "/plate/corner-2.svg", "/plate/corner-3.svg", "/plate/corner-4.svg", "/plate/corner-5.svg", "/plate/corner-6.svg", "/plate/corner-7.svg", "/plate/corner-8.svg", "/plate/grid-1.svg", "/plate/grid-2.svg", "/plate/grid-3.svg", "/plate/rule-1.svg", "/plate/trace-1.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

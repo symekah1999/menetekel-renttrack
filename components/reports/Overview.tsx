@@ -10,6 +10,11 @@ import { expenseTotals } from "@/lib/expenses";
 import { ageDebts } from "@/lib/ageing";
 import { STATUS_LABEL } from "@/lib/status";
 import { ReportData, Period, PeriodKind, makePeriod, periodMonths, previousPeriod } from "./data";
+import PayCurve from "./PayCurve";
+import { Hud } from "@/components/Drafting";
+import { trendLine } from "@/lib/instruments";
+import { nairobiDate } from "@/lib/ledger";
+import { fmt } from "@/lib/config";
 import OccupancyBlock from "./OccupancyBlock";
 import { IconDownload, IconChevron } from "@/components/Icons";
 
@@ -41,13 +46,18 @@ function Column({ x, top, bottom, w, kind }: { x: number; top: number; bottom: n
 }
 
 /** Collected (solid) and still owed (light) for each month, with occupancy as a line. Tap a month to report on it. */
-function TrendChart({ facts, sel, onPick }: { facts: MonthFacts[]; sel: number[]; onPick: (m: number) => void }) {
+function TrendChart({ facts, year, sel, onPick }: { facts: MonthFacts[]; year: number; sel: number[]; onPick: (m: number) => void }) {
   const [tip, setTip] = useState<number | null>(null);
   const W = 720, H = 220, P = 30, bw = (W - P * 2) / 12;
   const max = Math.max(1, ...facts.map((f) => f.collected + f.outstanding));
   const y = (v: number) => H - P - (v / max) * (H - P * 2);
   const occ = facts.map((f, i) => (f.opened ? { x: P + i * bw + bw / 2, y: P + (1 - f.occupied / Math.max(1, f.occupied + f.vacant)) * (H - P * 2) } : null));
   const line = occ.filter(Boolean).map((p, i) => `${i ? "L" : "M"}${p!.x.toFixed(1)},${p!.y.toFixed(1)}`).join(" ");
+  // A month still in progress would drag the line down, so only finished months count towards the trend.
+  const [, nowM, nowY] = nairobiDate().split("/").map(Number);
+  const done = facts.map((f, i) => (f.opened && (year < nowY || (year === nowY && f.month < nowM - 1)) ? i : -1)).filter((i) => i >= 0);
+  const fit = trendLine(done.map((i) => ({ x: i, y: facts[i].collected })));
+  const at = (i: number) => `${(P + i * bw + bw / 2).toFixed(1)} ${y(Math.max(0, fit!.a + fit!.b * i)).toFixed(1)}`;
   return (
     <div className="chart-wrap"><div className="chart-stage" onPointerLeave={() => setTip(null)}>
       <svg viewBox={`0 0 ${W} ${H}`} className="trend" role="img"
@@ -71,6 +81,8 @@ function TrendChart({ facts, sel, onPick }: { facts: MonthFacts[]; sel: number[]
             </g>
           );
         })}
+        <path className="log-ticks" d={Array.from({ length: 41 }, (_, k) => `M${P - 6} ${(P + (k / 40) * (H - P * 2)).toFixed(1)}h${k % 10 ? (k % 5 ? 3 : 5) : 8}`).join("")} />
+        {fit && <path className="trend-fit" d={`M${at(done[0])}L${at(done[done.length - 1])}`} />}
         {line && <><path d={line} className="occ-halo" pathLength={1} /><path d={line} className="occ" pathLength={1} /></>}
         {occ.map((p, i) => p && (
           <g key={i} className={`node ${sel.includes(facts[i].month) || tip === i ? "on" : ""}`} style={{ ["--i" as string]: i } as React.CSSProperties}>
@@ -88,7 +100,7 @@ function TrendChart({ facts, sel, onPick }: { facts: MonthFacts[]; sel: number[]
       )}
       </div>
       <div className="chart-legend">
-        <span><i className="k-paid" />Collected</span><span><i className="k-owed" />Still owed</span><span><i className="k-occ" />Occupancy</span>
+        <span><i className="k-paid" />Collected</span><span><i className="k-owed" />Still owed</span><span><i className="k-occ" />Occupancy</span>{fit && <span><i className="k-fit" />Trend of finished months, {Math.round(fit.b) === 0 ? "level" : `${fit.b > 0 ? "up" : "down"} ${fmt(Math.abs(Math.round(fit.b)))} a month`}</span>}
         <span className="faint">Tap a month to report on it</span>
       </div>
     </div>
@@ -178,11 +190,13 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
 
           <div className="trend-row mb-16">
             <section className="card" aria-labelledby="trend-h">
+              <Hud>COLLECTIONS // {d.year}</Hud>
               <h3 className="h2 mb-4" id="trend-h">The year so far</h3>
-              <TrendChart facts={d.facts} sel={months} onPick={(m) => setPeriod(makePeriod("month", m))} />
+              <TrendChart facts={d.facts} year={d.year} sel={months} onPick={(m) => setPeriod(makePeriod("month", m))} />
             </section>
             {lastOpen && (
               <section className="card" aria-labelledby="occ-h">
+                <Hud>OCC {(lastOpen.occupied / Math.max(1, lastOpen.occupied + lastOpen.vacant)).toFixed(3)}</Hud>
                 <h3 className="h2 mb-4" id="occ-h">Occupancy</h3>
                 <OccupancyBlock key={lastOpen.month} facts={lastOpen} label={`${MONTHS[lastOpen.month]} ${d.year}`} />
               </section>
@@ -199,6 +213,7 @@ export default function Overview({ d, period, setPeriod }: { d: ReportData; peri
                   <b>{pct(v as number)}%</b>
                 </div>
               ))}
+              <PayCurve facts={months.map((m) => d.facts[m])} year={d.year} />
               <p className="small muted mt-12">
                 {single?.timing.clearDayMedian
                   ? <>A paid-up unit typically cleared by the <b>{single.timing.clearDayMedian}th</b>. {t.onTime} of {t.clearedWithDates} paid in full by the due day.</>

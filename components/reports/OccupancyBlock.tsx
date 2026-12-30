@@ -14,6 +14,7 @@ export default function OccupancyBlock({ facts, label }: { facts: MonthFacts; la
           <linearGradient id="ob-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4a3a86" /><stop offset="1" stopColor="#21164f" /></linearGradient>
           <linearGradient id="ob-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1c1246" /><stop offset="1" stopColor="#120a30" /></linearGradient>
           <linearGradient id="ob-lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6cf" /><stop offset="1" stopColor="#ffc04d" /></linearGradient>
+          <linearGradient id="ob-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7fe9ff" stopOpacity="0" /><stop offset="0.92" stopColor="#7fe9ff" stopOpacity="0.42" /><stop offset="1" stopColor="#e6fcff" stopOpacity="0.95" /></linearGradient>
           <radialGradient id="ob-ground"><stop offset="0" stopColor="#1a1040" stopOpacity="0.4" /><stop offset="1" stopColor="#1a1040" stopOpacity="0" /></radialGradient>
         </defs>
         <ellipse cx={W / 2 + 10} cy={H + 32} rx={W / 2 + 12} ry="9" fill="url(#ob-ground)" />
@@ -44,6 +45,7 @@ export default function OccupancyBlock({ facts, label }: { facts: MonthFacts; la
           );
         })}
         {[[6, 10], [20, 7], [W - 16, 9], [W - 2, 6]].map(([x, r]) => <g key={x}><circle cx={x} cy={H + 30 - r * 0.6} r={r} fill="#2c6440" /><circle cx={x - r * 0.3} cy={H + 30 - r} r={r * 0.55} fill="#5fa874" /></g>)}
+        <rect className="ob-scan" x="0" y="16" width={W} height="26" fill="url(#ob-beam)" />
       </svg>
       <figcaption><b>{lived} of {total}</b> homes lived in<span>{total - lived === 0 ? "No vacancies" : `${total - lived} vacant`}, {label}</span></figcaption>
     </figure>

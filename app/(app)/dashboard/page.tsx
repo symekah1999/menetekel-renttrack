@@ -12,6 +12,8 @@ import { useMonth } from "@/lib/useMonth";
 import { unitState, STATUS_LABEL } from "@/lib/status";
 import { loadCumulative, earlierBalance } from "@/lib/cumulative";
 import AuthGuard from "@/components/AuthGuard";
+import { Hud } from "@/components/Drafting";
+import PayTrace from "@/components/PayTrace";
 import UnitPortrait from "@/components/UnitPortrait";
 import MethodCard from "@/components/MethodCard";
 import EmptyArt from "@/components/EmptyArt";
@@ -117,6 +119,8 @@ function DashboardPage() {
 
       <section className={`hero-card ${mv.billed ? "" : "is-empty"}`} aria-label="Collection this month">
         <i className="hero-pool" aria-hidden />
+        {mv.billed && <PayTrace payments={mv.payments} year={year} month={month} due={t.totalDue} />}
+        <Hud>LEDGER // {year}-{String(month + 1).padStart(2, "0")}</Hud>
         {mv.billed ? (
           <>
             <div className="hero-main">
@@ -156,6 +160,7 @@ function DashboardPage() {
           onClear={() => setSelected(null)} animKey={`${mv.year}-${month}`} hot={hot} vtId={vt} loaded={mv.loaded} />
 
         <aside className={`card side-card ${sel ? "vt-target" : ""}`} aria-live="polite">
+          {mv.billed && <Hud>{sel ? `UNIT // F${sel.e.floor}-${sel.e.unit.replace("Unit ", "U")}` : `OPEN BALANCES // ${owing.length}`}</Hud>}
           {sel ? (
             <>
               <div className="row between gap-12 mb-12">

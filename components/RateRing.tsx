@@ -23,11 +23,13 @@ export default function RateRing({ value, calm, size = 132 }: { value: number; c
         </defs>
         <circle cx="60" cy="60" r="58.500" className="ring-bezel" />
         <circle cx="60" cy="60" r="56.500" fill="url(#ring-face)" />
-        <circle cx="60" cy="60" r="40.500" className="ring-ticks" pathLength={60} />
+        <circle cx="60" cy="60" r="40.500" className="ring-ticks" pathLength={100} />
+        <circle cx="60" cy="60" r="40.500" className="ring-ticks major" pathLength={10} />
         <circle cx="60" cy="60" r={r} className="ring-track" />
         <circle cx="60" cy="60" r={r} className="ring-fill" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
         <g className="ring-node" style={{ transform: `rotate(${pct * 3.6}deg)` }}><circle cx={60 + r} cy="60" r="7" fill="url(#ring-brass)" opacity="0.35" /><circle cx={60 + r} cy="60" r="3" fill="#fffbe6" /></g>
       </svg>
+      <i className="gyro" aria-hidden /><i className="gyro two" aria-hidden />
       <span className="ring-label" aria-hidden><b>{n}%</b><small>collected</small></span>
     </div>
   );

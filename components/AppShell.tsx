@@ -8,6 +8,7 @@ import { getSupabase, cloudConfigured } from "@/lib/supabase";
 import { IconBuilding, IconChevron, IconMore, IconSearch } from "./Icons";
 import { GlyphWallet, GlyphBuilding, GlyphKey, GlyphDrop, GlyphSpanner, GlyphAsk, GlyphReceipt, GlyphBooks, GlyphTelescope, GlyphReport, GlyphGear } from "./Glyphs";
 import Lamp from "./Lamp";
+import Drafting from "./Drafting";
 
 // Loaded only when first opened, so it costs nothing on page load.
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
@@ -118,6 +119,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className={`app ${rail ? "rail" : ""}`}>
       <Lamp />
+      <Drafting />
       <aside className="side" aria-label="Side panel">
         <Link href="/dashboard" className="brand side-brand" aria-label="Menetekel Apartments, dashboard">
           <span className="brand-mark"><IconBuilding width={20} height={20} /></span>
